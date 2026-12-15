@@ -54,3 +54,31 @@ Override models with `ANTHROPIC_MODEL` / `OPENAI_MODEL` (must be on the approved
 3. Open a new issue with the **Intake request** template (paste `examples/request-billing-faq.md` for a fresh, unseen request).
 4. Add the `intake` label. Watch the Action, then open the pull request it creates.
 5. Approve it, or request changes, as the product owner.
+
+## How the code works
+
+```
+agents/
+  pipeline.py   The run: calls the three agents in order, writes the package, enforces the budget, records metrics.
+  llm.py        One function, complete(), that talks to Claude, OpenAI or replay. Swap models here, nowhere else.
+  testgen.py    Plain code that turns Given/When/Then into pytest tests (no model involved).
+  pricing.json  Token rates (placeholders) and the baseline assumption.
+prompts/        One Markdown file per agent. Reviewed like code.
+replay/         Recorded outputs for offline runs.
+tests/          8 tests of the pipeline itself: JSON parsing, cost math, test generation, budget stop, full replay run.
+```
+
+Automatic stops (AG-8) are implemented as `StopRun`: unparsable model output, or run cost above `MAX_RUN_COST_USD` (default $1).
+
+Run the tests: `python -m pytest -q`
+
+### Changes the panel might ask for, and where to make them
+
+| Ask | Where | Size |
+| --- | --- | --- |
+| Make the PRD stricter (e.g. require a risk section) | `prompts/1_prd.md` and `templates/prd.md` | Text only |
+| Add a new standard the reviewer must check | A new rule in `standards/*.md` (the reviewer reads every file) | Text only |
+| Add a stage, e.g. "security threat model" | New prompt file + one `self.agent(...)` call in `Run.execute()` | Small |
+| Use a cheaper model for drafting only | `ANTHROPIC_MODEL` per stage in `llm.py` (see OB table) | Small |
+| Stop the run when the reviewer says `needs_rework` | Check `review["recommendation"]` in `Run.execute()` and raise `StopRun` | 2 lines |
+| Post the package to Jira instead of a PR | Replace the PR step in `.github/workflows/intake.yml` with a Jira MCP or API call | Medium |

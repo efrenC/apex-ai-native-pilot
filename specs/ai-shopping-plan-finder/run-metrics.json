@@ -29,6 +29,7 @@
   "agent_seconds_total": 0.0,
   "tokens_total": 26800,
   "cost_usd_total": 0.1272,
+  "budget_usd": 1.0,
   "stories": 5,
   "acceptance_tests": 12,
   "story_points_days": 8,

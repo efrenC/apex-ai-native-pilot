@@ -36,5 +36,5 @@ def write_acceptance_tests(stories: dict, path: Path) -> int:
                 "",
                 "",
             ]
-    path.write_text("\n".join(lines), encoding="utf-8")
+    path.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
     return count

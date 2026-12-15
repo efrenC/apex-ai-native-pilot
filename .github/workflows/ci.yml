@@ -1,12 +1,26 @@
-﻿name: CI
+name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  pre-commit:
+    name: Pre-commit hooks (secrets, personal data, lint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: pre-commit/action@v3.0.1
+
   plan-finder:
+    name: Demo 2 tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +34,69 @@ jobs:
         working-directory: demo-2-plan-finder
         run: python -m pytest -q
 
+  intake-pipeline:
+    name: Demo 1 tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        working-directory: demo-1-intake
+        run: pip install -r requirements.txt
+      - name: Pipeline tests (replay mode, no API keys)
+        working-directory: demo-1-intake
+        run: python -m pytest -q
+
+  security:
+    name: Security (OWASP, SCA, SAST, secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history for the secret scan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Secret scan of the full history (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install scanners
+        run: pip install pip-audit bandit semgrep
+      - name: Vulnerable dependencies (OWASP A06, LLM03)
+        run: |
+          pip-audit -r demo-1-intake/requirements.txt
+          pip-audit demo-2-plan-finder
+      - name: Python SAST (Bandit)
+        run: bandit -r demo-1-intake/agents demo-2-plan-finder/plan_finder scripts -ll
+      - name: OWASP Top 10 rules (Semgrep)
+        run: semgrep scan --config p/owasp-top-ten --config p/python --error --metrics=off demo-1-intake demo-2-plan-finder scripts
+
+  dast:
+    name: OWASP ZAP baseline scan of the Plan Finder endpoint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start Plan Finder over HTTP
+        working-directory: demo-2-plan-finder
+        run: |
+          pip install -e .
+          nohup python -m plan_finder.server --http > server.log 2>&1 &
+          sleep 5
+      - name: ZAP baseline (passive scan, report only)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://localhost:8000/mcp
+          allow_issue_writing: false
+          fail_action: false
+
   ready-packages:
+    name: Definition of Ready
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,4 +115,4 @@ jobs:
       - name: Generated acceptance tests are collectable
         run: |
           pip install pytest
-          python -m pytest -q specs || true
+          python -m pytest -q specs

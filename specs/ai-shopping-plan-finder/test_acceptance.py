@@ -72,4 +72,3 @@ def test_s5_funnel_counts():
 def test_s5_channel_split():
     'S5 Weekly AI-shopper insights: Given events from several assistants; when the report runs; then lookups are split by assistant channel.'
     raise NotImplementedError
-

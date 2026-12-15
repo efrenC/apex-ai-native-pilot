@@ -75,7 +75,7 @@ def load_catalog() -> dict:
 
 def load_plans() -> dict[str, Plan]:
     """Return internet plans keyed by plan id."""
-    return {p["id"]: Plan(**{k: v for k, v in p.items()}) for p in load_catalog()["internet_plans"]}
+    return {p["id"]: Plan(**p) for p in load_catalog()["internet_plans"]}
 
 
 def load_addresses() -> list[dict]:
@@ -93,10 +93,16 @@ def address_key(line1: str, zip_code: str) -> str:
 
 
 def find_address(line1: str, zip_code: str) -> dict | None:
-    """Match an address by normalized street line and ZIP. Returns None if unknown."""
+    """Match an address by street line and ZIP. Returns None if unknown.
+
+    Matching ignores case, spaces and punctuation. The shopper's input may add
+    detail after the known street line (e.g. a unit number), but may not be
+    shorter than it: "12" must never match "12 Maple Ave".
+    """
     target = _norm(line1)
     for rec in load_addresses():
-        if rec["zip"] == zip_code.strip() and (_norm(rec["line1"]).startswith(target) or target.startswith(_norm(rec["line1"]))):
+        known = _norm(rec["line1"])
+        if rec["zip"] == zip_code.strip() and target.startswith(known):
             return rec
     return None
 
@@ -117,15 +123,20 @@ def required_rank(household_size: int, needs: list[str]) -> int:
 
 
 def recommend(tier: str, household_size: int, needs: list[str]) -> tuple[Plan | None, str]:
-    """Pick the best-fit eligible plan and explain the choice."""
+    """Pick the best-fit eligible plan and explain the choice.
+
+    Rule: the cheapest plan that is fast enough for the household. If nothing
+    offered at the address is fast enough, offer the fastest one and say so.
+    """
     options = eligible_plans(tier)
     if not options:
         return None, "Apex does not serve this address yet."
     want = required_rank(household_size, needs)
-    exact = [p for p in options if p.tier_rank >= want]
-    if exact:
-        pick = exact[0]
-        return pick, f"{pick.name} is the smallest plan that fits {household_size} people and {', '.join(needs) or 'everyday use'}."
+    fits = [p for p in options if p.tier_rank >= want]
+    if fits:
+        pick = fits[0]
+        uses = ", ".join(needs) or "everyday use"
+        return pick, f"{pick.name} is the smallest plan that fits {household_size} people and {uses}."
     pick = options[-1]
     return pick, (
         f"The ideal plan for this household is not available at this address; "

@@ -35,12 +35,20 @@ def test_partially_served_address_tops_out_at_500():
 def test_unserved_address_returns_not_served_and_logs_demand(isolated_log):
     out = _server().check_availability("7 Quarry Ln", "40999", channel="chatgpt")
     assert out["status"] == "not_served"
-    events = [json.loads(l) for l in isolated_log.read_text().splitlines()]
+    events = [json.loads(line) for line in isolated_log.read_text().splitlines()]
     assert any(e["event"] == "unserved_demand" and e["zip"] == "40999" for e in events)
 
 
 def test_unknown_address():
     assert _server().check_availability("1 Nowhere St", "00000")["status"] == "address_not_found"
+
+
+def test_partial_street_does_not_match_a_real_address():
+    assert _server().check_availability("12", "65801")["status"] == "address_not_found"
+
+
+def test_unit_number_after_known_street_still_matches():
+    assert _server().check_availability("12 Maple Ave Unit 2", "65801")["status"] == "served"
 
 
 def test_family_of_four_working_from_home_gets_500():

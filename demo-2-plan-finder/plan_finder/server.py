@@ -24,7 +24,7 @@ mcp = FastMCP(
         "what the tools return, including the disclosure text. To buy, give the shopper the "
         "checkout link from start_checkout; purchase is completed on Apex's site."
     ),
-    host=os.environ.get("HOST", "0.0.0.0"),
+    host=os.environ.get("HOST", "127.0.0.1"),  # local-only by default; containers set HOST=0.0.0.0
     port=int(os.environ.get("PORT", "8000")),
     stateless_http=True,
 )

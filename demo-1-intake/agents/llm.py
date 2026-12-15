@@ -73,7 +73,7 @@ def complete(stage: str, system: str, user: str, max_tokens: int = 8000) -> Comp
                 {"model": f"{out.provider}:{out.model}", "text": out.text,
                  "input_tokens": out.input_tokens, "output_tokens": out.output_tokens},
                 indent=2,
-            ),
+            ) + "\n",
             encoding="utf-8",
         )
     return out

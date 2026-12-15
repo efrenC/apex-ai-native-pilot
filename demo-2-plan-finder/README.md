@@ -15,7 +15,7 @@
 
 | Part | Status |
 | --- | --- |
-| MCP server, rules, pricing math, disclosures, event log, insights report, 14 tests | **Real** |
+| MCP server, rules, pricing math, disclosures, event log, insights report, 16 tests | **Real** |
 | Works in Claude Desktop (stdio) and over HTTPS for ChatGPT / remote clients | **Real** |
 | Plans and prices | **Real for the demo**: the case's Demo Data Kit |
 | Serviceability for 8 sample addresses | **Imagined**: replaced by a read-only adapter to Apex's system of record in the pilot |
@@ -26,7 +26,7 @@
 ```bash
 cd demo-2-plan-finder
 pip install -e ".[dev]"
-python -m pytest -q                     # 14 tests
+python -m pytest -q                     # 16 tests
 python -m plan_finder.demo_client       # scripted shoppers over real MCP, then the insights report
 python -m plan_finder.insights          # what AI shoppers told us
 ```
@@ -67,3 +67,28 @@ In ChatGPT: **Settings → Apps & Connectors → Advanced → Developer mode**, 
 | 88 River Rd | 43215 | Up to Apex 500 |
 | 5 Cedar Hill | 33647 | Up to Apex 500 |
 | 7 Quarry Ln | 40999 | Not served (demand logged) |
+
+## How the code works
+
+```
+plan_finder/
+  catalog.py      Business rules only: plans, address matching, recommendation, pricing, checkout link. No MCP here.
+  server.py       The MCP layer: three tools + one resource. Each tool looks up the address, calls catalog, logs an event.
+  events.py       Append-only JSON-lines event log. Addresses are hashed before logging (SD-1).
+  insights.py     Turns the event log into "what AI shoppers told us" (funnel, needs, unserved demand).
+  demo_client.py  A real MCP client that plays four shoppers through the server (backup for the live demo).
+tests/            16 tests: one per acceptance criterion, plus standards checks (no PII in logs or URLs).
+```
+
+Why it is split this way: the rules in `catalog.py` are the part Apex must trust, so they have no dependency on MCP or any model ([ADR 0004](../docs/adr/0004-prices-from-systems-of-record.md)). `server.py` is a thin adapter that could be swapped for REST or a future protocol ([ADR 0002](../docs/adr/0002-mcp-for-ai-assistants.md)).
+
+### Changes the panel might ask for, and where to make them
+
+| Ask | Where | Size |
+| --- | --- | --- |
+| Add or reprice a plan | `data/plans.json` (and `availability_tiers`) | Data only |
+| Change who gets which plan | `NEED_TO_MIN_TIER` and `recommend()` in `catalog.py` | A few lines + a test |
+| Add a new need, e.g. "smart_home" | `NEED_TO_MIN_TIER` in `catalog.py`; mention it in the `recommend_plan` docstring | 2 lines + a test |
+| Add a bundle discount for mobile lines | `mobile_quote()` in `catalog.py` | Small + tests |
+| New tool, e.g. `compare_plans` | New `@mcp.tool()` function in `server.py` calling `catalog` | Small |
+| Rate limiting / agent identification (SD-2) | Middleware in front of the HTTP transport | Medium; flagged as a gap by the Demo 1 review |

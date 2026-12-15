@@ -1,0 +1,11 @@
+# Code standard checks (CS-1, CS-3) run in CI and by coding agents before every PR.
+line-length = 120
+target-version = "py311"
+extend-exclude = ["specs"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "ANN001", "ANN201"]
+ignore = ["B008"]
+
+[lint.per-file-ignores]
+"**/tests/*" = ["ANN"]

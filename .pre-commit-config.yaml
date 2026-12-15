@@ -1,0 +1,36 @@
+# Runs on every commit locally (`pre-commit install`) and on every pull request in CI (SD-4, SD-7).
+# Stops secrets, personal data and broken files before they reach the repo.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  # Pure-Python secret scan so the hook works on any laptop. CI adds gitleaks over the full history.
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.8
+    hooks:
+      - id: ruff
+  - repo: local
+    hooks:
+      - id: no-personal-data
+        name: block personal data (SSN, cards, phones, emails)
+        entry: python scripts/check_pii.py
+        language: system
+        types: [text]
+      - id: no-env-files
+        name: block .env files
+        entry: .env files must not be committed; use environment variables or GitHub secrets
+        language: fail
+        files: (^|/)\.env(\..*)?$

@@ -20,7 +20,10 @@ Start agents where Apex's delivery actually stalls (intake and specs), use that 
 docs/                  GitHub Pages presentation
 demo-1-intake/         Agentic intake pipeline (Claude or OpenAI, plus offline replay)
 demo-2-plan-finder/    Plan Finder MCP server, tests, scripted demo client, insights
-standards/             Codified architecture, coding, review, testing, security standards + Definition of Ready
+AGENTS.md / CLAUDE.md  Instructions every coding agent reads first
+standards/             Codified architecture, coding, review, testing, security, agent guardrails, observability and cost
+templates/             PRD template
+docs/adr/              Architecture Decision Records: why the code is built this way
 specs/                 Ready packages produced by Demo 1 (the Plan Finder spec is here)
 data/                  Demo Data Kit: plans, prices, sample addresses
 .github/workflows/     intake.yml (agentic intake), ci.yml (tests and Definition-of-Ready checks)
@@ -31,6 +34,15 @@ data/                  Demo Data Kit: plans, prices, sample addresses
 ```bash
 # Demo 2
 cd demo-2-plan-finder && pip install -e ".[dev]" && python -m pytest -q && python -m plan_finder.demo_client
+
+# Demo 1 tests
+cd demo-1-intake && python -m pytest -q
+
+# Code standards (CS-1, CS-3)
+ruff check .
+
+# Secrets and personal data hooks (once per clone), then run them on everything
+pip install pre-commit && pre-commit install && pre-commit run --all-files
 
 # Demo 1 (offline sample, then live)
 cd demo-1-intake && pip install -r requirements.txt
