@@ -295,7 +295,7 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
   <h2>The biggest risks are enterprise access, trust and attribution, not the technology</h2>
   <table>
     <tr><th>Risk</th><th>What we'd do</th></tr>
-    <tr><td>Security and data approvals take longer than the pilot</td><td>Security reviewer on the team from week 0; read-only adapters; no customer PII in logs; approved models only</td></tr>
+    <tr><td>Security and data approvals take longer than the pilot</td><td>Security reviewer on the team from week 0; read-only adapters; no customer PII in logs; approved models only. Agents authenticate to Apex's approved models through identity federation (short-lived tokens from Apex's identity provider and CI), so no long-lived API keys sit in pipelines</td></tr>
     <tr><td>Serviceability data isn't available in real time</td><td>Start with a nightly extract for one region; keep the API contract stable so the real feed drops in later</td></tr>
     <tr><td>An assistant misquotes a price</td><td>Prices only from tools, never model text; disclosure on every price; automated audit of sampled responses</td></tr>
     <tr><td>Engineers distrust agent output</td><td>Every agent step observable in CI; tests before code; humans approve; Apex engineers on the team</td></tr>
