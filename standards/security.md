@@ -29,6 +29,6 @@
 | LLM06 Excessive agency | Agents draft, humans approve; no merge, deploy or spend rights (AG) | Workflow permissions; PR gate |
 | LLM09 Misinformation | Standards review agent; human approval of every package | PR gate |
 
-## Pre-commit hooks (run `pre-commit install` once per clone)
+## Pre-commit hooks (run `python -m pre_commit install` once per clone)
 
 Private keys, secrets (detect-secrets), personal data (`scripts/check_pii.py`: SSNs, card numbers, phone numbers, emails), `.env` files, large files, broken YAML/JSON, and lint. Test data uses `example.com` emails and `555-01xx` phone numbers.

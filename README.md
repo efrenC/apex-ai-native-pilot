@@ -42,7 +42,7 @@ cd demo-1-intake && python -m pytest -q
 ruff check .
 
 # Secrets and personal data hooks (once per clone), then run them on everything
-pip install pre-commit && pre-commit install && pre-commit run --all-files
+pip install pre-commit && python -m pre_commit install && python -m pre_commit run --all-files
 
 # Demo 1 (offline sample, then live)
 cd demo-1-intake && pip install -r requirements.txt
