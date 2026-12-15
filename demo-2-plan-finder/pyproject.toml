@@ -1,0 +1,13 @@
+[project]
+name = "apex-plan-finder"
+version = "0.1.0"
+description = "Demo 2: an MCP server that makes address-based Apex plans readable by AI shopping assistants"
+requires-python = ">=3.11"
+dependencies = ["mcp[cli]>=1.12,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

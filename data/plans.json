@@ -1,0 +1,50 @@
+{
+  "_source": "Demo Data Kit from the case exercise. Apex Communications and its details are fictional.",
+  "currency": "USD",
+  "internet_plans": [
+    {
+      "id": "apex-300",
+      "name": "Apex 300",
+      "speed_mbps": 300,
+      "promo_price": 40,
+      "promo_months": 12,
+      "regular_price": 65,
+      "good_for": "1 to 2 people, streaming",
+      "max_household": 2,
+      "tier_rank": 1
+    },
+    {
+      "id": "apex-500",
+      "name": "Apex 500",
+      "speed_mbps": 500,
+      "promo_price": 55,
+      "promo_months": 12,
+      "regular_price": 80,
+      "good_for": "3 to 4 people, working from home",
+      "max_household": 4,
+      "tier_rank": 2
+    },
+    {
+      "id": "apex-gig",
+      "name": "Apex Gig",
+      "speed_mbps": 1000,
+      "promo_price": 75,
+      "promo_months": 12,
+      "regular_price": 100,
+      "good_for": "5 or more people, gaming, large files",
+      "max_household": 99,
+      "tier_rank": 3
+    }
+  ],
+  "mobile": {
+    "id": "apex-mobile",
+    "name": "Apex Mobile",
+    "price_per_line": 30,
+    "rule": "Only available with an Apex internet plan"
+  },
+  "availability_tiers": {
+    "all": ["apex-300", "apex-500", "apex-gig"],
+    "max500": ["apex-300", "apex-500"],
+    "unserved": []
+  }
+}

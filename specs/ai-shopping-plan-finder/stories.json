@@ -1,0 +1,150 @@
+{
+  "epic": "Apex Plan Finder for AI shopping assistants",
+  "stories": [
+    {
+      "id": "S1",
+      "title": "Check availability at an address",
+      "as_a": "shopper using an AI assistant",
+      "i_want": "to know which Apex plans I can get at my address",
+      "so_that": "I only consider plans I can actually buy",
+      "estimate_days": 2,
+      "standards": [
+        "AP-2",
+        "AP-3",
+        "SD-1",
+        "TS-3"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "fully_served_address",
+          "given": "an address in a fully served area",
+          "when": "the assistant calls check_availability",
+          "then": "Apex 300, Apex 500 and Apex Gig are returned with promo and regular prices"
+        },
+        {
+          "name": "partially_served_address",
+          "given": "an address where service tops out at 500 Mbps",
+          "when": "the assistant calls check_availability",
+          "then": "only Apex 300 and Apex 500 are returned"
+        },
+        {
+          "name": "unserved_address",
+          "given": "an address Apex does not serve",
+          "when": "the assistant calls check_availability",
+          "then": "status is not_served and demand is logged by ZIP"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Recommend the best-fit plan",
+      "as_a": "shopper",
+      "i_want": "a recommendation that fits my household",
+      "so_that": "I don't overpay or under-buy",
+      "estimate_days": 2,
+      "standards": [
+        "SD-5",
+        "SD-6",
+        "TS-3"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "family_wfh_gets_500",
+          "given": "4 people working from home at a fully served address",
+          "when": "recommend_plan is called",
+          "then": "Apex 500 is recommended with the reason"
+        },
+        {
+          "name": "gig_unavailable_downgrade",
+          "given": "a gaming household where Gig is not offered",
+          "when": "recommend_plan is called",
+          "then": "Apex 500 is recommended and the reply says Gig is unavailable"
+        },
+        {
+          "name": "promo_end_cost",
+          "given": "any recommendation",
+          "when": "pricing is returned",
+          "then": "the 24-month cost includes 12 promo months and 12 regular months"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Add Apex Mobile lines",
+      "as_a": "shopper",
+      "i_want": "to add phone lines with my internet",
+      "so_that": "I get one bill and a lower total",
+      "estimate_days": 1,
+      "standards": [
+        "SD-5",
+        "TS-3"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "mobile_with_internet",
+          "given": "a recommendation with 2 mobile lines",
+          "when": "pricing is returned",
+          "then": "mobile adds $60 per month"
+        },
+        {
+          "name": "mobile_without_internet_rejected",
+          "given": "a request for mobile only",
+          "when": "the assistant asks",
+          "then": "the reply states mobile requires Apex internet"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Hand off to Apex checkout",
+      "as_a": "shopper",
+      "i_want": "to continue to buy on Apex's site",
+      "so_that": "I can finish identity, install date and disclosures",
+      "estimate_days": 1,
+      "standards": [
+        "AP-2",
+        "SD-1"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "handoff_link_no_pii",
+          "given": "an eligible plan",
+          "when": "start_checkout is called",
+          "then": "a checkout URL is returned that contains no raw address"
+        },
+        {
+          "name": "ineligible_plan_blocked",
+          "given": "Apex Gig at a 500-max address",
+          "when": "start_checkout is called",
+          "then": "status is plan_not_available"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Weekly AI-shopper insights",
+      "as_a": "Digital Sales lead",
+      "i_want": "a weekly report of lookups, recommendations, hand-offs and unserved demand",
+      "so_that": "I can prove whether AI channels drive sales",
+      "estimate_days": 2,
+      "standards": [
+        "AP-5",
+        "SD-1"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "funnel_counts",
+          "given": "a week of events",
+          "when": "the report runs",
+          "then": "it shows unique addresses, recommendations, hand-offs and the hand-off rate"
+        },
+        {
+          "name": "channel_split",
+          "given": "events from several assistants",
+          "when": "the report runs",
+          "then": "lookups are split by assistant channel"
+        }
+      ]
+    }
+  ]
+}

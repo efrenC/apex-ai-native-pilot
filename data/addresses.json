@@ -1,0 +1,13 @@
+{
+  "_note": "Fictional serviceability sample for the demo. In the pilot this is replaced by a read-only adapter over Apex's serviceability system of record.",
+  "addresses": [
+    {"id": "A1", "line1": "12 Maple Ave", "city": "Springfield", "state": "MO", "zip": "65801", "tier": "all"},
+    {"id": "A2", "line1": "450 Oak St Apt 3B", "city": "Springfield", "state": "MO", "zip": "65802", "tier": "all"},
+    {"id": "A3", "line1": "88 River Rd", "city": "Columbus", "state": "OH", "zip": "43215", "tier": "max500"},
+    {"id": "A4", "line1": "2201 Lakeview Dr", "city": "Columbus", "state": "OH", "zip": "43220", "tier": "all"},
+    {"id": "A5", "line1": "7 Quarry Ln", "city": "Rural Hollow", "state": "KY", "zip": "40999", "tier": "unserved"},
+    {"id": "A6", "line1": "310 Pine Ct", "city": "Charlotte", "state": "NC", "zip": "28202", "tier": "max500"},
+    {"id": "A7", "line1": "19 Harbor Way", "city": "Tampa", "state": "FL", "zip": "33602", "tier": "all"},
+    {"id": "A8", "line1": "5 Cedar Hill", "city": "Tampa", "state": "FL", "zip": "33647", "tier": "max500"}
+  ]
+}

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex AI-Native Delivery Pilot: Proposal</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6778;--line:#dde3ea;--bg:#f6f8fb;--card:#fff;--accent:#0a6cff;--accent2:#00a37a;--warn:#c2410c;--soft:#eaf2ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--accent)}
+.slide{min-height:100vh;padding:56px 7vw 72px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);page-break-after:always;break-after:page;position:relative}
+.slide:nth-child(even){background:#fff}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
+h1{font-size:44px;line-height:1.12;margin:0 0 18px;max-width:1100px}
+h2{font-size:32px;line-height:1.2;margin:0 0 18px;max-width:1150px}
+h3{font-size:19px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:1000px}
+.lead{font-size:21px;color:var(--muted);max-width:1000px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card.accent{border-top:4px solid var(--accent)}.card.green{border-top:4px solid var(--accent2)}.card.warn{border-top:4px solid var(--warn)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:middle}
+.fact{background:#e6f4ee;color:#05603a}.persp{background:#eef0ff;color:#3730a3}.proj{background:#fff1e6;color:#9a3412}.real{background:#e6f4ee;color:#05603a}.imag{background:#fde8e8;color:#9b1c1c}
+table{border-collapse:collapse;width:100%;max-width:1150px;font-size:15.5px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700}
+ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:8px}
+.pyr .top{background:var(--ink);color:#fff;border-radius:14px;padding:18px 24px;max-width:960px;text-align:center;font-size:19px}
+.pyr .row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:1150px}
+.pyr .row .card{font-size:15.5px}
+.pyr .row .demo{margin-top:8px;font-size:13.5px;color:var(--accent);font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 16px}
+.node{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;font-size:14.5px}
+.node.agent{border-color:#9cc3ff;background:var(--soft)}.node.human{border-color:#9be3c8;background:#e6f4ee}.node.code{background:#f3f4f6}
+.arrow{color:var(--muted)}
+.foot{position:absolute;bottom:18px;left:7vw;right:7vw;display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.src{font-size:12.5px;color:var(--muted);margin-top:12px}
+.big{font-size:40px;font-weight:800;color:var(--accent);line-height:1}
+.nav{position:fixed;right:18px;bottom:16px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:5}
+.cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;margin-right:10px;margin-top:6px}
+.cta.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1150px}
+.timeline .ph{padding:14px 16px;border-left:4px solid var(--accent);background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.timeline .ph:nth-child(2){border-left-color:#4f8dff}.timeline .ph:nth-child(3){border-left-color:var(--accent2)}.timeline .ph:nth-child(4){border-left-color:var(--warn)}
+.timeline .wk{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.08em}
+.gate{font-size:13px;margin-top:8px;padding:6px 8px;background:#fff7ed;border-radius:6px}
+@media (max-width:900px){.g2,.g3,.g4,.pyr .row,.timeline{grid-template-columns:1fr}h1{font-size:32px}h2{font-size:26px}}
+@media print{.nav{display:none}.slide{min-height:auto;padding:36px 48px 56px}}
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide" id="s1">
+  <div class="kicker">Proposal to Apex Communications · Digital leadership</div>
+  <h1>Prove AI-native delivery by making Apex the provider AI shoppers can actually buy from</h1>
+  <p class="lead">A 12-week pilot: agents take over intake and specs, the pilot team ships an address-aware Plan Finder for AI assistants, and leadership gets an evidence scorecard to decide whether to scale.</p>
+  <p style="margin-top:18px">Prepared by the Firm · <span class="tag persp">Apex Communications and its details are fictional</span></p>
+  <p><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot">Demo repository</a><a class="cta alt" href="#s2">Start</a></p>
+  <div class="foot"><span>The Firm · Confidential case exercise</span><span>1</span></div>
+</section>
+
+<!-- 2. The answer: pyramid -->
+<section class="slide" id="s2">
+  <div class="kicker">The answer</div>
+  <h2>Start agents where Apex's delivery actually stalls, use that team to put Apex into AI shopping, and decide to scale on evidence at week 12</h2>
+  <div class="pyr">
+    <div class="top"><b>Recommendation:</b> Run a 12-week pilot where agents own intake-to-ready, the team ships Apex Plan Finder to AI assistants, and a scorecard of velocity, quality, customer and cost decides what scales.</div>
+    <div class="row">
+      <div class="card accent"><h3>1. Start around the code, not in it</h3>Apex's time goes to intake, backlog, approvals and hand-offs. Agents draft PRDs, stories, tests and standards checks; people decide.<div class="demo">→ Demo 1: Agentic intake</div></div>
+      <div class="card green"><h3>2. Make Apex readable by AI agents</h3>Address-based pricing keeps Apex out of AI answers. An agent-callable availability and plans layer fixes that, with checkout kept on Apex's site.<div class="demo">→ Demo 2: Apex Plan Finder</div></div>
+      <div class="card warn"><h3>3. Run the pilot as an evidence engine</h3>Baseline first, mixed Apex and Firm team, scale-or-stop criteria on delivery, customer and token economics, and fees partly at risk.<div class="demo">→ Plan, team, scorecard, risks</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Pyramid: one answer, three supporting arguments, each proven by a demo or the plan</span><span>2</span></div>
+</section>
+
+<!-- 3. SCQ -->
+<section class="slide" id="s3">
+  <div class="kicker">Situation · Complication · Question</div>
+  <h2>Growth has stalled, shoppers are moving to AI assistants, and Apex's delivery model can't move fast enough to follow them</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Situation</h3><ul><li>~32M broadband and wireless customers; growth stalled (case brief).</li><li>Capable engineers on a traditional SDLC.</li><li>Inbound demand runs through Apex's web and mobile channels.</li></ul></div>
+    <div class="card"><h3>Complication</h3><ul><li>Work is held up by intake, Jira hygiene, approval chains, alignment and hand-offs (case brief).</li><li><span class="tag fact">Fact</span>AI shows up in 11.4% of shopper journeys.<sup>1</sup></li><li>Plans and prices depend on the address, so assistants can't quote Apex.</li></ul></div>
+    <div class="card"><h3>Question</h3><p>Where should Apex hand work to agents first, what should the pilot launch, and what evidence justifies scaling, given the impact on headcount, talent and a cost base tied to token economics?</p></div>
+  </div>
+  <p class="src">1. Similarweb, State of Ecommerce 2026, via PPC Land (Sept 2026).</p>
+  <div class="foot"><span>Context</span><span>3</span></div>
+</section>
+
+<!-- 4. Valuable vs theatre -->
+<section class="slide" id="s4">
+  <div class="kicker">Supporting thought 1 · AI-native delivery</div>
+  <h2>What's genuinely valuable in AI-native delivery, and what's theatre</h2>
+  <table>
+    <tr><th style="width:50%">Valuable (measurable, survives scrutiny)</th><th>Theatre (looks good, proves little)</th></tr>
+    <tr><td>Agents producing <b>specs, stories and acceptance tests</b> against codified standards, approved by a named human</td><td>"Agent wrote 10,000 lines" with no link to a requirement or a test</td></tr>
+    <tr><td><b>Tests and evals written before code</b>, so agent output is checked automatically</td><td>Demos of code generation on greenfield toy apps</td></tr>
+    <tr><td><b>Full observability</b>: every agent action, cost and outcome logged in CI/CD, with human circuit breakers</td><td>Autonomous "push to prod" without approval gates</td></tr>
+    <tr><td>Measuring <b>lead time, rework and escaped defects</b> against a real baseline</td><td>Counting prompts, seats or "AI usage" as success</td></tr>
+    <tr><td>Codified standards (architecture, coding, review, testing, security) that people and agents both follow</td><td>Tribal knowledge in senior engineers' heads, re-explained to every agent</td></tr>
+  </table>
+  <p class="src"><span class="tag persp">Perspective</span> Capable engineers don't believe in magic. Trust comes from observable, test-gated agent work, not from claims.</p>
+  <div class="foot"><span>Supporting thought 1</span><span>4</span></div>
+</section>
+
+<!-- 5. Where to start -->
+<section class="slide" id="s5">
+  <div class="kicker">Supporting thought 1 · Where to start</div>
+  <h2>Hand agents intake-to-ready first: it's where Apex says time is lost, it's low risk, and it feeds every later stage</h2>
+  <div class="flow">
+    <span class="node human">Request</span><span class="arrow">→</span>
+    <span class="node agent">Agent: PRD</span><span class="arrow">→</span>
+    <span class="node agent">Agent: stories + tests</span><span class="arrow">→</span>
+    <span class="node agent">Agent: standards check</span><span class="arrow">→</span>
+    <span class="node human">Human approves</span><span class="arrow">→</span>
+    <span class="node agent">Agent dev</span><span class="arrow">→</span>
+    <span class="node agent">Agent test</span><span class="arrow">→</span>
+    <span class="node code">CI</span><span class="arrow">→</span>
+    <span class="node human">SIT gate</span><span class="arrow">→</span>
+    <span class="node code">CD</span><span class="arrow">→</span>
+    <span class="node human">Prod approval</span>
+  </div>
+  <div class="grid g3">
+    <div class="card accent"><h3>Pilot weeks 1–6</h3>Agents own intake-to-ready: PRD, stories, Given/When/Then tests, standards review. Humans approve every package.</div>
+    <div class="card"><h3>Pilot weeks 5–10</h3>Agents extend into development and testing on the Plan Finder, held to the generated tests in CI.</div>
+    <div class="card"><h3>After the pilot</h3>CI/CD agents and automated release notes, only where the scorecard shows quality held.</div>
+  </div>
+  <p style="margin-top:14px"><b>Why intake first:</b> it attacks Apex's stated bottleneck; mistakes are caught before code exists; every downstream agent depends on a good spec. <span class="tag fact">Fact</span> Spec-led, AI-assisted development delivered ~3X faster new data pipelines in a comparable enterprise program (presenter's prior work).</p>
+  <div class="foot"><span>Supporting thought 1</span><span>5</span></div>
+</section>
+
+<!-- 6. Demo 1 -->
+<section class="slide" id="s6">
+  <div class="kicker">Demo 1 · Agentic intake</div>
+  <h2>A vague request becomes an approved, test-ready package in minutes, in git, with every agent step and cost visible</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>What you'll see live</h3>
+      <ol style="padding-left:20px;margin:0">
+        <li>A business request is opened as an issue. A triage lead adds the <code>intake</code> label (human gate 1).</li>
+        <li>GitHub Actions runs three agents on Claude or OpenAI: PRD, stories + tests, standards review.</li>
+        <li>Code turns Given/When/Then into an executable test suite.</li>
+        <li>A pull request opens with run metrics: time, tokens, cost, gaps flagged.</li>
+        <li>The product owner approves or requests changes (human gate 2).</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Real vs imagined</h3>
+      <p><span class="tag real">Real</span>Agents, prompts, codified standards, test generation, metrics, Issue → Action → PR flow, model switching.</p>
+      <p><span class="tag imag">Imagined</span>Apex's Jira and approval chain (GitHub stands in); the 10-day intake baseline (assumption, measured in week 1).</p>
+      <p><b>What it would take to make it real at Apex:</b> Jira and Confluence connectors (MCP), Apex's standards in /standards, the approved model gateway, and SSO.</p>
+      <p><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot/tree/main/demo-1-intake">Demo 1 code</a><a class="cta alt" href="https://github.com/efrenC/apex-ai-native-pilot/tree/main/specs/ai-shopping-plan-finder">Sample package</a></p>
+    </div>
+  </div>
+  <div class="foot"><span>Supporting thought 1 · Proof</span><span>6</span></div>
+</section>
+
+<!-- 7. How customers discover and buy -->
+<section class="slide" id="s7">
+  <div class="kicker">Supporting thought 2 · How customers now discover and buy</div>
+  <h2>AI assistants already shape the shortlist; the buying standards exist, but none handles address-based telecom service yet</h2>
+  <div class="grid g4">
+    <div class="card"><div class="big">11.4%</div><p>of shopper journeys use AI <span class="tag fact">Fact</span><sup>1</sup></p></div>
+    <div class="card"><div class="big">~0.2%</div><p>of e-commerce sessions come from ChatGPT referrals, ~200× fewer than Google organic <span class="tag fact">Fact</span><sup>2</sup></p></div>
+    <div class="card"><div class="big">~92%</div><p>of AI referral traffic comes from ChatGPT <span class="tag fact">Fact</span><sup>3</sup></p></div>
+    <div class="card"><div class="big">Feb 2026</div><p>ChatGPT ads launched in the US; now in 6 markets <span class="tag fact">Fact</span><sup>4</sup></p></div>
+  </div>
+  <table style="margin-top:16px">
+    <tr><th>Standard</th><th>Status</th><th>Covers telecom service sign-up?</th></tr>
+    <tr><td>OpenAI Agentic Commerce Protocol</td><td>Open standard; OpenAI shifted from in-chat checkout to merchant-controlled checkout<sup>5</sup></td><td>No: retail products</td></tr>
+    <tr><td>Google Universal Commerce Protocol</td><td>Checkout in AI Mode and Gemini for eligible US retailers<sup>6</sup></td><td>No: shopping, lodging, food</td></tr>
+    <tr><td>Personal Agent Protocol (Meta, Sierra)</td><td>Announced Oct 2026; 40+ partners, draft spec<sup>7</sup></td><td>Agent identity only; no serviceability</td></tr>
+  </table>
+  <p class="src"><span class="tag persp">Perspective</span> The first operator to make address eligibility agent-callable sets the template. Influence matters more than clicks: AI shapes the shortlist, then shoppers often go to the brand directly.</p>
+  <p class="src">1. Similarweb via PPC Land · 2. Search Engine Land (973 sites) · 3. eMarketer/Grips · 4. OpenAI · 5. Checkout.com · 6. Google Merchant Center help · 7. CMSWire; AI Automation Global</p>
+  <div class="foot"><span>Supporting thought 2</span><span>7</span></div>
+</section>
+
+<!-- 8. The launch -->
+<section class="slide" id="s8">
+  <div class="kicker">Supporting thought 2 · What the pilot launches</div>
+  <h2>Apex Plan Finder: assistants get eligible plans and true prices for an address, and the sale closes on Apex's site</h2>
+  <div class="flow">
+    <span class="node human">Shopper asks ChatGPT / Gemini / Claude</span><span class="arrow">→</span>
+    <span class="node agent">Assistant calls Plan Finder (MCP)</span><span class="arrow">→</span>
+    <span class="node code">Read-only serviceability + catalog</span><span class="arrow">→</span>
+    <span class="node agent">Eligible plans, recommendation, disclosure</span><span class="arrow">→</span>
+    <span class="node human">Hand-off to Apex checkout (ID, credit, port)</span>
+  </div>
+  <div class="grid g3">
+    <div class="card green"><h3>For shoppers</h3>Accurate plans and promo-to-regular pricing at their address; a fit recommendation; mobile priced only with internet.</div>
+    <div class="card green"><h3>For Apex</h3>Presence in AI answers without giving up the customer relationship or the checkout. Prices come only from systems of record.</div>
+    <div class="card green"><h3>What Apex learns</h3>Lookups by assistant, needs stated (work from home, gaming), plan fit, mobile attach intent, hand-off rate, and unserved demand by ZIP for build planning.</div>
+  </div>
+  <p style="margin-top:14px"><b>Who it's for first:</b> movers and switchers in served areas who research with AI, plus mobile-only households (13% of US homes<sup>8</sup>).</p>
+  <p class="src">8. Parks Associates, year-end 2025.</p>
+  <div class="foot"><span>Supporting thought 2</span><span>8</span></div>
+</section>
+
+<!-- 9. Demo 2 -->
+<section class="slide" id="s9">
+  <div class="kicker">Demo 2 · The pilot's launch</div>
+  <h2>Live: a family of four asks an AI assistant what to buy at their address, and Apex answers correctly</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>What you'll see live</h3>
+      <ol style="padding-left:20px;margin:0">
+        <li>In Claude Desktop: "Family of four, both work from home, 2201 Lakeview Dr 43220. What should we get, plus two phone lines?"</li>
+        <li>The assistant calls Plan Finder and recommends Apex 500 at $55 for 12 months, then $80, plus $60 for two lines, with disclosure.</li>
+        <li>A gaming household where Gig isn't offered gets an honest downgrade. An unserved address logs demand.</li>
+        <li>The same server, hosted over HTTPS, answers inside ChatGPT.</li>
+        <li>The insights report shows what Apex learned.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Real vs imagined</h3>
+      <p><span class="tag real">Real</span>MCP server, pricing and eligibility rules, disclosures, event log, insights, 14 tests; runs in Claude Desktop and over HTTPS.</p>
+      <p><span class="tag imag">Imagined</span>Serviceability for 8 sample addresses; the checkout URL.</p>
+      <p><b>What it would take:</b> read-only API to Apex serviceability; broadband label data per address; checkout accepting a pre-filled cart; rate limiting and agent identification (PAP); listing in the ChatGPT app directory and Google's agent surfaces.</p>
+      <p><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot/tree/main/demo-2-plan-finder">Demo 2 code</a></p>
+    </div>
+  </div>
+  <p class="src"><span class="tag persp">Note</span> Demo 1's sample package is the spec for this server: the intake agents wrote the stories Demo 2 implements.</p>
+  <div class="foot"><span>Supporting thought 2 · Proof</span><span>9</span></div>
+</section>
+
+<!-- 10. Plan -->
+<section class="slide" id="s10">
+  <div class="kicker">Supporting thought 3 · Plan and milestones</div>
+  <h2>Four phases in 12 weeks, each ending in a decision leadership can make on evidence</h2>
+  <div class="timeline">
+    <div class="ph"><div class="wk">WEEKS 0–2</div><h3>Baseline and foundation</h3><ul><li>Measure current intake-to-ready and lead time from Jira</li><li>Codify standards; connect approved models, Jira, GitHub</li><li>Security and data review</li></ul><div class="gate">Gate: baseline signed off; access approved</div></div>
+    <div class="ph"><div class="wk">WEEKS 3–6</div><h3>Agentic intake live</h3><ul><li>All pilot requests go through agent intake</li><li>Plan Finder MVP built against generated tests</li><li>Apex engineers pair with the Firm</li></ul><div class="gate">Gate: intake cycle time down ≥50%, quality held</div></div>
+    <div class="ph"><div class="wk">WEEKS 7–10</div><h3>Launch and learn</h3><ul><li>Plan Finder live on one assistant, then a second</li><li>Agents extend to dev and test</li><li>Weekly insights to Sales and Marketing</li></ul><div class="gate">Gate: 0 misquotes; hand-offs flowing</div></div>
+    <div class="ph"><div class="wk">WEEKS 11–12</div><h3>Decide</h3><ul><li>Scorecard vs baseline</li><li>Cost model at scale (tokens vs labor)</li><li>Scale, extend or stop recommendation</li></ul><div class="gate">Gate: leadership investment decision</div></div>
+  </div>
+  <div class="foot"><span>Supporting thought 3</span><span>10</span></div>
+</section>
+
+<!-- 11. Team -->
+<section class="slide" id="s11">
+  <div class="kicker">Supporting thought 3 · Pilot team</div>
+  <h2>A small mixed team, about half Apex people, so the capability stays when the pilot ends</h2>
+  <table>
+    <tr><th>Role</th><th>From</th><th>Why this role</th></tr>
+    <tr><td>Pilot lead / AI-native delivery architect</td><td>Firm</td><td>Owns the operating model, standards, scorecard and the investment case</td></tr>
+    <tr><td>Product owner (Digital Sales)</td><td>Apex</td><td>Approves every ready package; owns the launch metrics. The human decision-maker</td></tr>
+    <tr><td>Agent platform engineer</td><td>Firm</td><td>Builds and observes the agent pipeline, model gateway, cost tracking</td></tr>
+    <tr><td>2 full-stack engineers</td><td>1 Apex + 1 Firm</td><td>Build Plan Finder with coding agents; Apex engineer learns by doing</td></tr>
+    <tr><td>Quality and eval engineer</td><td>Apex</td><td>Turns acceptance tests and evals into the gate agents must pass; the QA role of the future</td></tr>
+    <tr><td>Serviceability / BSS integration engineer</td><td>Apex</td><td>Read-only access to availability, catalog and checkout systems</td></tr>
+    <tr><td>Security and architecture reviewer (part-time)</td><td>Apex</td><td>Keeps approvals inside the pilot instead of after it</td></tr>
+    <tr><td>Growth marketer (part-time)</td><td>Apex</td><td>AI visibility, ChatGPT ads test, attribution with Sales</td></tr>
+  </table>
+  <p class="src"><span class="tag persp">Perspective</span> Putting security and architecture reviewers inside the team is how the pilot gets through Apex's approval chains in weeks, not quarters.</p>
+  <div class="foot"><span>Supporting thought 3</span><span>11</span></div>
+</section>
+
+<!-- 12. Scorecard -->
+<section class="slide" id="s12">
+  <div class="kicker">Supporting thought 3 · Evidence for the investment decision</div>
+  <h2>A scorecard agreed in week 0 decides what scales; if results disappoint, we stop or narrow, not spin</h2>
+  <table>
+    <tr><th>Dimension</th><th>Metric</th><th>Scale if</th><th>Stop or rework if</th></tr>
+    <tr><td>Velocity</td><td>Intake-to-ready cycle time; lead time for change</td><td>≥50% faster intake; ≥30% faster lead time</td><td>&lt;20% improvement</td></tr>
+    <tr><td>Quality</td><td>Escaped defects; stories reopened; standards gaps at approval</td><td>No worse than baseline</td><td>Worse than baseline in 2 consecutive sprints</td></tr>
+    <tr><td>Adoption</td><td>Share of pilot work through agent pipeline; Apex engineer confidence survey</td><td>≥80% of work; confidence rising</td><td>Engineers route around the pipeline</td></tr>
+    <tr><td>Customer</td><td>Misquote rate; lookup-to-checkout hand-off; mobile attach intent</td><td>0 misquotes; hand-off ≥5%</td><td>Any misquote reaching a customer</td></tr>
+    <tr><td>Economics</td><td>Token cost per delivered story vs loaded labor cost</td><td>Token cost &lt;5% of labor saved</td><td>Cost per story rising with no quality gain</td></tr>
+  </table>
+  <p class="src"><span class="tag proj">Projection</span> Thresholds are proposals to agree with Apex in week 0, against a measured baseline.</p>
+  <div class="foot"><span>Supporting thought 3</span><span>12</span></div>
+</section>
+
+<!-- 13. Economics -->
+<section class="slide" id="s13">
+  <div class="kicker">Supporting thought 3 · Headcount, talent and token economics</div>
+  <h2>Measure productivity per fully loaded engineer, with tokens as a new line in the cost of delivery</h2>
+  <div class="grid g3">
+    <div class="card accent"><h3>Economics model</h3><p>Today: loaded engineer cost → output.<br>AI-native: loaded engineer cost + tokens → output.</p><p>Track cost per delivered story and lead time per story, before vs after. Optimize model use: smaller models for drafting, larger only for review.</p><p class="src">Demo 1 logs tokens and $ per run; rates are placeholders until Apex's contracted prices are set.</p></div>
+    <div class="card"><h3>Headcount</h3><p><span class="tag persp">Perspective</span> Reinvest capacity before reducing it. The first gain is more roadmap shipped by the same team, which is what stalled growth needs. Any reduction decision comes after 2+ quarters of evidence, role by role.</p></div>
+    <div class="card"><h3>Talent</h3><p>Roles shift rather than vanish: BAs become spec owners, QA becomes eval engineering, senior engineers become reviewers and standards owners. New role: agent platform engineer. Apex staff on the pilot become the coaches for scale-out.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Commercial model <span class="tag persp">Proposal</span></h3><p>The Firm puts a share of its fees at risk, paid when the week-12 scorecard hits the agreed thresholds. Token spend is billed at cost with a cap agreed in week 0.</p></div>
+  <div class="foot"><span>Supporting thought 3</span><span>13</span></div>
+</section>
+
+<!-- 14. Risks -->
+<section class="slide" id="s14">
+  <div class="kicker">Supporting thought 3 · Risks</div>
+  <h2>The biggest risks are enterprise access, trust and attribution, not the technology</h2>
+  <table>
+    <tr><th>Risk</th><th>What we'd do</th></tr>
+    <tr><td>Security and data approvals take longer than the pilot</td><td>Security reviewer on the team from week 0; read-only adapters; no customer PII in logs; approved models only</td></tr>
+    <tr><td>Serviceability data isn't available in real time</td><td>Start with a nightly extract for one region; keep the API contract stable so the real feed drops in later</td></tr>
+    <tr><td>An assistant misquotes a price</td><td>Prices only from tools, never model text; disclosure on every price; automated audit of sampled responses</td></tr>
+    <tr><td>Engineers distrust agent output</td><td>Every agent step observable in CI; tests before code; humans approve; Apex engineers on the team</td></tr>
+    <tr><td>AI channel volume is too small to prove sales impact in 12 weeks</td><td>Measure influence too: lookups, hand-offs, assisted conversions; add a ChatGPT ads test; set the bar with Sales in week 0</td></tr>
+    <tr><td>Results disappoint</td><td>Scorecard decides; narrow to what worked (e.g., intake only) or stop; Firm fees at risk align incentives</td></tr>
+    <tr><td>Agent platforms and standards change mid-pilot</td><td>MCP as the stable interface; model-agnostic pipeline (Claude and OpenAI both run today)</td></tr>
+  </table>
+  <div class="foot"><span>Supporting thought 3</span><span>14</span></div>
+</section>
+
+<!-- 15. Questions -->
+<section class="slide" id="s15">
+  <div class="kicker">Before we commit</div>
+  <h2>Questions for Apex</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Evidence and decision</h3><ol style="padding-left:20px;margin:0"><li>Who makes the scale decision at week 12, and what result would make them say yes?</li><li>Can we measure today's intake-to-ready and lead time from Jira in week 1?</li><li>What attribution will Sales accept for an AI-assisted order?</li></ol></div>
+    <div class="card"><h3>Access and constraints</h3><ol style="padding-left:20px;margin:0" start="4"><li>Which models are on the approved list, and is there a gateway with cost tracking?</li><li>Can we get read-only, real-time access to serviceability and the catalog, and can checkout take a pre-filled cart?</li><li>What security and legal reviews apply to a public, agent-facing endpoint, and can those reviewers join the team?</li></ol></div>
+    <div class="card"><h3>People</h3><ol style="padding-left:20px;margin:0" start="7"><li>Which Apex engineers, QA and product people can join full-time?</li><li>How will Apex position the pilot with staff, given headcount concerns?</li></ol></div>
+    <div class="card"><h3>Market</h3><ol style="padding-left:20px;margin:0" start="9"><li>Which AI surface matters most first: ChatGPT, Gemini or another?</li><li>Is Marketing ready to test paid placement in AI assistants during the pilot?</li></ol></div>
+  </div>
+  <div class="foot"><span>Questions</span><span>15</span></div>
+</section>
+
+<!-- 16. Assumptions -->
+<section class="slide" id="s16">
+  <div class="kicker">Assumptions</div>
+  <h2>Where we needed a fact about Apex, we assumed it and say so here</h2>
+  <ul>
+    <li>Apex's intake-to-ready takes about 10 business days today; to be replaced with measured Jira data in week 1.</li>
+    <li>Apex has, or can approve, at least one frontier model from Anthropic or OpenAI behind a gateway.</li>
+    <li>Serviceability can be queried through an internal API or a regional extract; checkout accepts a pre-filled cart link.</li>
+    <li>Plans, prices and rules are the case's Demo Data Kit; 8 sample addresses stand in for serviceability.</li>
+    <li>GitHub stands in for Apex's Jira and source control in Demo 1.</li>
+    <li>Token rates in the demo are placeholders until Apex's contracted prices are known.</li>
+    <li>Pilot scope is consumer broadband and mobile add-on; business plans are out of scope.</li>
+  </ul>
+  <div class="foot"><span>Assumptions</span><span>16</span></div>
+</section>
+
+<!-- 17. Sources -->
+<section class="slide" id="s17">
+  <div class="kicker">Sources</div>
+  <h2>Sources</h2>
+  <ol style="font-size:14.5px">
+    <li><a href="https://ppc.land/capital-one-gains-14-2-shopper-pickup-when-ai-names-it-similarweb-finds/">Similarweb State of Ecommerce 2026, via PPC Land</a> (Sept 2026)</li>
+    <li><a href="https://searchengineland.com/llms-google-referral-conversion-study-463747">ChatGPT, LLM referrals convert worse than Google Search, Search Engine Land</a></li>
+    <li><a href="https://www.emarketer.com/content/ai-assistants-strong-referral-traffic-drivers-paths-purchase-industry-kpis-show">AI assistants are strong referral traffic drivers, eMarketer</a></li>
+    <li><a href="https://openai.com/index/testing-ads-in-chatgpt">Testing ads in ChatGPT, OpenAI</a></li>
+    <li><a href="https://checkout.com/blog/openai-agentic-commerce-shift">OpenAI's agentic commerce shift, Checkout.com</a> (Apr 2026)</li>
+    <li><a href="https://support.google.com/merchants/answer/16837055?hl=en">About the Universal Commerce Protocol, Google Merchant Center</a>; <a href="https://developers.google.com/universal-commerce-protocol">UCP developer site</a></li>
+    <li><a href="https://www.cmswire.com/contact-center/genesys-joins-sierra-meta-on-open-standard-for-personal-ai-agents-01/">Genesys joins Sierra, Meta on open standard for personal AI agents, CMSWire</a> (Oct 2026)</li>
+    <li><a href="https://www.parksassociates.com/blogs/broadband-communications/broadband-competition-shifts">Broadband competition shifts, Parks Associates</a></li>
+    <li><a href="https://www.searchenginejournal.com/ai-search-isnt-replacing-google-its-layering-on-top-similarweb-data/">AI search isn't replacing Google, it's layering on top, Search Engine Journal</a></li>
+    <li>Case exercise brief and Demo Data Kit (Apex Communications is fictional)</li>
+  </ol>
+  <p style="margin-top:16px"><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot">Repository: demos, standards, specs</a></p>
+  <div class="foot"><span>Sources</span><span>17</span></div>
+</section>
+
+<div class="nav">← → or scroll · <span id="pos">1</span>/17</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),pos=document.getElementById('pos');
+  function current(){var y=window.scrollY+window.innerHeight/3,i=0;slides.forEach(function(s,k){if(s.offsetTop<=y)i=k});return i}
+  function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:'smooth'})}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(current()+1)}
+    if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(current()-1)}
+  });
+  window.addEventListener('scroll',function(){pos.textContent=current()+1},{passive:true});
+})();
+</script>
+</body>
+</html>
