@@ -1,0 +1,83 @@
+﻿name: Agentic intake
+
+# Human gate 1: a person adds the "intake" label to a request issue.
+# Agents draft the ready package and open a pull request.
+# Human gate 2: a product owner approves (or requests changes on) the pull request.
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Issue number to run intake on"
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  intake:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'intake'
+    runs-on: ubuntu-latest
+    env:
+      ISSUE: ${{ github.event.issue.number || inputs.issue_number }}
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'replay' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r demo-1-intake/requirements.txt
+
+      - name: Fetch the request
+        run: |
+          gh issue view "$ISSUE" --json title,body --jq '"# " + .title + "\n\n" + .body' > request.md
+          cat request.md
+
+      - name: Run intake agents
+        working-directory: demo-1-intake
+        run: |
+          START=$(date +%s)
+          python -m agents.pipeline ../request.md --out ../specs/issue-$ISSUE | tee ../intake.log
+          echo "WALL_SECONDS=$(( $(date +%s) - START ))" >> $GITHUB_ENV
+
+      - name: Run generated acceptance tests (expected to fail until built)
+        run: |
+          pip install pytest
+          python -m pytest -q specs/issue-$ISSUE/test_acceptance.py || true
+
+      - name: Open pull request for human approval
+        run: |
+          BRANCH="intake/issue-$ISSUE"
+          git config user.name "intake-agent"
+          git config user.email "intake-agent@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add specs/issue-$ISSUE
+          git commit -m "Intake package for #$ISSUE (agent-authored)"
+          git push -f origin "$BRANCH"
+          gh label create agent-authored --color 5319e7 --force >/dev/null 2>&1 || true
+          {
+            echo "Agent-drafted ready package for #$ISSUE. **A human product owner must approve this PR.**"
+            echo
+            echo "- [PRD](../blob/$BRANCH/specs/issue-$ISSUE/prd.md)"
+            echo "- [Stories](../blob/$BRANCH/specs/issue-$ISSUE/stories.md)"
+            echo "- [Standards review](../blob/$BRANCH/specs/issue-$ISSUE/standards-review.md)"
+            echo "- [Run metrics](../blob/$BRANCH/specs/issue-$ISSUE/run-metrics.json)"
+            echo
+            echo '```'
+            tail -n 5 intake.log
+            echo "Wall-clock time for the whole run: ${WALL_SECONDS}s"
+            echo '```'
+          } > pr.md
+          gh pr create --base main --head "$BRANCH" --title "Intake: #$ISSUE ready package" \
+            --body-file pr.md --label agent-authored || gh pr edit "$BRANCH" --body-file pr.md
+          gh issue comment "$ISSUE" --body "Ready package drafted in ${WALL_SECONDS}s. Awaiting human approval in the linked pull request."
