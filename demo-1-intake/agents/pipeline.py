@@ -70,18 +70,28 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
 
 # ---------- rendering ----------
 
+def clause(text: str) -> str:
+    """Turn a model-written sentence into a clause: no trailing period, lower-case first word
+    unless it's an acronym (MCP) or the word I."""
+    text = text.strip().rstrip(".").strip()
+    if len(text) > 1 and text[0].isupper() and text[1].islower():
+        text = text[0].lower() + text[1:]
+    return text
+
+
 def render_stories(data: dict) -> str:
     """Stories as readable Markdown for the human approver."""
     lines = [f"# Stories: {data['epic']}", ""]
     for s in data["stories"]:
         lines += [
             f"## {s['id']}: {s['title']}  ({s['estimate_days']}d)",
-            f"As a {s['as_a']}, I want {s['i_want']}, so that {s['so_that']}.",
+            f"As a {clause(s['as_a'])}, I want {clause(s['i_want'])}, so that {clause(s['so_that'])}.",
             f"Standards: {', '.join(s['standards'])}",
             "",
         ]
         for t in s["acceptance_tests"]:
-            lines.append(f"- **{t['name']}**: Given {t['given']}; when {t['when']}; then {t['then']}.")
+            lines.append(f"- **{t['name']}**: Given {clause(t['given'])}; when {clause(t['when'])}; "
+                         f"then {clause(t['then'])}.")
         lines.append("")
     return "\n".join(lines)
 
