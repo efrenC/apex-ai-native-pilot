@@ -1,0 +1,40 @@
+{
+  "provider": "openai",
+  "stages": [
+    {
+      "stage": "prd",
+      "model": "openai:gpt-6.2-astra",
+      "seconds": 33.31,
+      "input_tokens": 2847,
+      "output_tokens": 1610,
+      "cost_usd": 0.0327
+    },
+    {
+      "stage": "stories",
+      "model": "openai:gpt-6.2-astra",
+      "seconds": 24.42,
+      "input_tokens": 4475,
+      "output_tokens": 1923,
+      "cost_usd": 0.0423
+    },
+    {
+      "stage": "review",
+      "model": "openai:gpt-6.2-astra",
+      "seconds": 29.41,
+      "input_tokens": 6372,
+      "output_tokens": 2198,
+      "cost_usd": 0.0521
+    }
+  ],
+  "agent_seconds_total": 87.14,
+  "tokens_total": 19425,
+  "cost_usd_total": 0.1271,
+  "budget_usd": 1.0,
+  "stories": 6,
+  "acceptance_tests": 17,
+  "story_points_days": 10,
+  "review_recommendation": "needs_rework",
+  "gaps": 6,
+  "human_decision": "pending",
+  "baseline_assumption": "ASSUMPTION: intake-to-ready takes 10 business days at Apex today (ticket triage, PRD drafting, story writing, refinement meetings, architecture sign-off). To be replaced with Apex's measured Jira cycle time in week 1 of the pilot."
+}
