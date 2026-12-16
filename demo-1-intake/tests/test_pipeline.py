@@ -101,3 +101,11 @@ def test_second_invalid_json_stops_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "complete", _fake_model(["# PRD", "{broken", "{still broken"]))
     with pytest.raises(StopRun, match="not valid JSON"):
         pipeline.run(EXAMPLE, tmp_path)
+
+
+def test_provider_error_stops_the_run(tmp_path, monkeypatch):
+    def broken(stage, system, user, max_tokens=8000):
+        raise RuntimeError("model not found")
+    monkeypatch.setattr(pipeline, "complete", broken)
+    with pytest.raises(StopRun, match="model call failed"):
+        pipeline.run(EXAMPLE, tmp_path)

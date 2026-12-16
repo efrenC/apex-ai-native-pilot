@@ -3,7 +3,7 @@
   "per_million_tokens": {
     "default": {"input": 3.0, "output": 15.0},
     "claude-sonnet-5-5": {"input": 3.0, "output": 15.0},
-    "gpt-5": {"input": 1.25, "output": 10.0}
+    "gpt-6.2-astra": {"input": 3.0, "output": 15.0}
   },
   "baseline_assumption": "ASSUMPTION: intake-to-ready takes 10 business days at Apex today (ticket triage, PRD drafting, story writing, refinement meetings, architecture sign-off). To be replaced with Apex's measured Jira cycle time in week 1 of the pilot."
 }

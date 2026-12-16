@@ -17,7 +17,7 @@ REPLAY_DIR = Path(__file__).resolve().parents[1] / "replay"
 DEFAULT_MODELS = {
     # `or` so an empty variable (e.g. an unset GitHub Actions variable) falls back to the default
     "anthropic": os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-5-5",
-    "openai": os.environ.get("OPENAI_MODEL") or "gpt-5",
+    "openai": os.environ.get("OPENAI_MODEL") or "gpt-6.2-astra",
 }
 
 

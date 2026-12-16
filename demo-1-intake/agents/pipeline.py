@@ -129,7 +129,10 @@ class Run:
 
     def call(self, stage: str, system: str, user_message: str) -> str:
         """Call the model, record metrics, and enforce the run budget (OB-4, AG-8)."""
-        res: Completion = complete(stage, system, user_message)
+        try:
+            res: Completion = complete(stage, system, user_message)
+        except Exception as err:  # provider errors: bad key, unknown model, quota, network
+            raise StopRun(f"{stage}: model call failed ({type(err).__name__}: {str(err)[:300]})") from err
         cost = cost_usd(res.model, res.input_tokens, res.output_tokens)
         self.stages.append({
             "stage": stage, "model": f"{res.provider}:{res.model}", "seconds": res.seconds,

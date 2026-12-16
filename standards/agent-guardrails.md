@@ -23,7 +23,7 @@ Agents do the work; people make the decisions. These rules say where the line is
 | G5 Production | Release owner | Go / no-go for production |
 
 ## Automatic stops
-- **AG-8** A pipeline run stops and asks a human when: the standards review recommends `needs_rework`; an eval or acceptance test that previously passed now fails; token spend for one run exceeds its budget (OB-4); or the agent's output can't be parsed.
+- **AG-8** A pipeline run stops before anything reaches a human when: token spend for one run exceeds its budget (OB-4); the agent's output can't be parsed after one repair attempt; or recorded (replay) outputs don't match the request. A standards review that recommends `needs_rework` is shown at the top of the pull request for the product owner to decide. A previously passing test that now fails blocks the pull request in CI.
 - **AG-9** Any person can pause agent runs for a repository by removing the `intake` label or disabling the workflow. Pausing needs no approval.
 
 ## Accountability
