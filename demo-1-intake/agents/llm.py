@@ -2,6 +2,7 @@
 
 Set LLM_PROVIDER to "anthropic", "openai" or "replay". Models must be on the
 client's approved list (standard AP-6); override with ANTHROPIC_MODEL / OPENAI_MODEL.
+Replay files live in one folder per request and provider; pipeline.py chooses the folder.
 """
 
 from __future__ import annotations
@@ -11,8 +12,6 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
-
-REPLAY_DIR = Path(__file__).resolve().parents[1] / "replay"
 
 DEFAULT_MODELS = {
     # `or` so an empty variable (e.g. an unset GitHub Actions variable) falls back to the default
@@ -35,8 +34,12 @@ def provider_name() -> str:
     return os.environ.get("LLM_PROVIDER", "replay").lower()
 
 
-def complete(stage: str, system: str, user: str, max_tokens: int = 8000) -> Completion:
-    """Run one agent step on the configured provider."""
+def complete(stage: str, system: str, user: str, max_tokens: int = 8000,
+             replay_dir: Path | None = None) -> Completion:
+    """Run one agent step on the configured provider.
+
+    replay_dir: where recorded outputs are read from (LLM_PROVIDER=replay) or saved to (RECORD_REPLAY=1).
+    """
     provider = provider_name()
     start = time.perf_counter()
     if provider == "anthropic":
@@ -62,14 +65,16 @@ def complete(stage: str, system: str, user: str, max_tokens: int = 8000) -> Comp
         text = resp.choices[0].message.content or ""
         out = Completion(text, resp.usage.prompt_tokens, resp.usage.completion_tokens, 0, provider, model)
     elif provider == "replay":
-        rec = json.loads((REPLAY_DIR / f"{stage}.json").read_text(encoding="utf-8"))
+        if replay_dir is None:
+            raise ValueError("replay needs a replay_dir")
+        rec = json.loads((replay_dir / f"{stage}.json").read_text(encoding="utf-8"))
         out = Completion(rec["text"], rec["input_tokens"], rec["output_tokens"], 0, "replay", rec["model"])
     else:
         raise ValueError(f"Unknown LLM_PROVIDER: {provider}")
     out.seconds = round(time.perf_counter() - start, 2)
-    if os.environ.get("RECORD_REPLAY") == "1" and provider != "replay":
-        REPLAY_DIR.mkdir(exist_ok=True)
-        (REPLAY_DIR / f"{stage}.json").write_text(
+    if os.environ.get("RECORD_REPLAY") == "1" and provider != "replay" and replay_dir is not None:
+        replay_dir.mkdir(parents=True, exist_ok=True)
+        (replay_dir / f"{stage}.json").write_text(
             json.dumps(
                 {"model": f"{out.provider}:{out.model}", "text": out.text,
                  "input_tokens": out.input_tokens, "output_tokens": out.output_tokens},

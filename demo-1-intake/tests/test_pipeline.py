@@ -72,7 +72,7 @@ def test_generated_acceptance_suite_runs(tmp_path, monkeypatch):
 def test_replay_refuses_a_different_request(tmp_path, monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "replay")
     other = Path(__file__).resolve().parents[1] / "examples" / "request-billing-faq.md"
-    with pytest.raises(StopRun, match="different request"):
+    with pytest.raises(StopRun, match="no replay recorded for this request"):
         pipeline.run(other, tmp_path)
 
 
@@ -80,7 +80,7 @@ def _fake_model(replies):
     """A stand-in model that returns the given replies in order."""
     from agents.llm import Completion
 
-    def fake(stage, system, user, max_tokens=8000):
+    def fake(stage, system, user, **kwargs):
         return Completion(replies.pop(0), 100, 100, 0.0, "fake", "claude-sonnet-5-5")
     return fake
 
@@ -104,7 +104,7 @@ def test_second_invalid_json_stops_the_run(tmp_path, monkeypatch):
 
 
 def test_provider_error_stops_the_run(tmp_path, monkeypatch):
-    def broken(stage, system, user, max_tokens=8000):
+    def broken(stage, system, user, **kwargs):
         raise RuntimeError("model not found")
     monkeypatch.setattr(pipeline, "complete", broken)
     with pytest.raises(StopRun, match="model call failed"):
@@ -120,3 +120,34 @@ def test_story_text_reads_as_one_sentence():
     text = render_stories(data)
     assert "As a bill payer, I want advance notice, so that I know when." in text
     assert "Given an MCP client; when it calls; then it works." in text
+
+
+def test_recording_saves_one_folder_per_request_and_provider(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "REPLAY_ROOT", tmp_path / "replay")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("RECORD_REPLAY", "1")
+    seen = []
+
+    def fake(stage, system, user, replay_dir=None, **kwargs):
+        seen.append(replay_dir)
+        from agents.llm import Completion
+        replies = {"prd": "# PRD", "stories": json.dumps({"epic": "E", "stories": []}),
+                   "review": json.dumps({"recommendation": "needs_rework", "summary": "s", "checks": []})}
+        return Completion(replies[stage], 1, 1, 0.0, "anthropic", "claude-sonnet-5-5")
+    monkeypatch.setattr(pipeline, "complete", fake)
+    pipeline.run(EXAMPLE, tmp_path / "out")
+    folder = pipeline.replay_folder(EXAMPLE.read_text())
+    assert seen[0] == folder / "anthropic"
+    assert (folder / "request.md").exists()
+
+
+def test_two_recordings_need_a_choice(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "REPLAY_ROOT", tmp_path)
+    folder = pipeline.replay_folder(EXAMPLE.read_text())
+    (folder / "anthropic").mkdir(parents=True)
+    (folder / "openai").mkdir()
+    monkeypatch.delenv("REPLAY_FROM", raising=False)
+    with pytest.raises(StopRun, match="REPLAY_FROM"):
+        pipeline.replay_source(folder)
+    monkeypatch.setenv("REPLAY_FROM", "openai")
+    assert pipeline.replay_source(folder).name == "openai"

@@ -41,8 +41,12 @@ LLM_PROVIDER=anthropic python -m agents.pipeline examples/request-ai-shopping.md
 export OPENAI_API_KEY=...
 LLM_PROVIDER=openai python -m agents.pipeline examples/request-ai-shopping.md --out ../specs/demo-openai
 
-# Record a live run as the new replay fallback
-RECORD_REPLAY=1 LLM_PROVIDER=anthropic python -m agents.pipeline examples/request-ai-shopping.md --out ../specs/demo
+# Record live runs as offline fallbacks (one folder per request, one subfolder per provider)
+RECORD_REPLAY=1 LLM_PROVIDER=anthropic python -m agents.pipeline examples/request-promo-rolloff.md --out ../specs/demo-claude
+RECORD_REPLAY=1 LLM_PROVIDER=openai    python -m agents.pipeline examples/request-promo-rolloff.md --out ../specs/demo-openai
+
+# Replay one of them offline; REPLAY_FROM picks which when both exist
+REPLAY_FROM=anthropic LLM_PROVIDER=replay python -m agents.pipeline examples/request-promo-rolloff.md --out ../specs/demo-replay
 ```
 
 Override models with `ANTHROPIC_MODEL` / `OPENAI_MODEL` (must be on the approved list).
@@ -64,8 +68,8 @@ agents/
   testgen.py    Plain code that turns Given/When/Then into pytest tests (no model involved).
   pricing.json  Token rates (placeholders) and the baseline assumption.
 prompts/        One Markdown file per agent. Reviewed like code.
-replay/         Recorded outputs for offline runs.
-tests/          8 tests of the pipeline itself: JSON parsing, cost math, test generation, budget stop, full replay run.
+replay/         Recorded outputs for offline runs: replay/<request-title>-<hash>/<provider>/. Replay only answers the exact request it was recorded for.
+tests/          15 tests of the pipeline itself: JSON parsing and repair, cost math, test generation, budget stop, replay rules, full replay run.
 ```
 
 Automatic stops (AG-8) are implemented as `StopRun`: unparsable model output, or run cost above `MAX_RUN_COST_USD` (default $1).

@@ -164,9 +164,26 @@ On a laptop there is no step 1 or 2. Set the environment variable in the shell b
 
 From a terminal with the GitHub CLI: `gh run list` lists runs, `gh run watch` follows the current one, and `gh run view <id> --log` prints a log.
 
-### Known limitation: checks don't run on the agents' pull requests
+### Known limitation: checks on the agents' pull requests need a person
 
-GitHub does not start workflows for a pull request opened with the workflow's own token, to prevent workflows from triggering each other in loops. So the CI checks don't run automatically on intake PRs. In the demo, closing and reopening the PR starts them. In production, the agent would open pull requests under a GitHub App identity, and CI would run like it does for any other pull request.
+GitHub doesn't start workflows for a pull request opened with the workflow's own token, so checks don't run when the agent opens its PR. Closing and reopening the PR starts them. GitHub then treats the bot like an outside contributor, so the run waits for the repo owner to click **Approve and run workflows** on the PR. Approving is safe: the PR adds only files under `specs/`, and the checks come from the repository's own CI workflow.
+
+In production, the agent opens pull requests under its own GitHub App identity, so CI runs automatically and the human gate sits at merge approval (G2).
+
+To refresh a PR's branch after `main` changes, rerun the agents: remove and re-add the `intake` label. The branch is rebuilt from the latest `main`.
+
+### Branch protection
+
+`main` has a ruleset that blocks force pushes and deletion. In this one-person demo, changes are pushed to `main` directly. At Apex, the ruleset would also require a pull request with passing checks and one human approval (RV-1, RV-2). Agent branches (`intake/issue-N`) aren't covered, because the workflow rebuilds them on each run.
+
+### Cleaning up after a run
+
+A run's package lives only on its branch, `intake/issue-N`, until a person merges the PR. Nothing reaches `main` without that merge. To discard a run:
+
+1. Close the PR without merging, then click **Delete branch** on the PR page.
+2. Close the issue.
+
+Issue and PR numbers keep counting up; GitHub doesn't reuse them. The sample package in `specs/ai-shopping-plan-finder/` is on `main` on purpose, as the spec Demo 2 implements.
 
 ### Run it on a laptop
 

@@ -18,12 +18,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 from pathlib import Path
 
-from .llm import REPLAY_DIR, Completion, complete, provider_name
+from .llm import Completion, complete, provider_name
 from .testgen import write_acceptance_tests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -121,6 +122,36 @@ def same_text(text: str) -> str:
     return " ".join(text.split())
 
 
+REPLAY_ROOT = Path(__file__).resolve().parents[1] / "replay"
+
+
+def replay_folder(request: str) -> Path:
+    """One folder per request: a readable name from its first line plus a short hash of the whole text.
+
+    The same request always maps to the same folder, so replay can never answer a different one (AG-8).
+    """
+    title = re.search(r"^\s*(?:#+\s*|\**subject:\**\s*)(.+)$", request, re.I | re.M)
+    name = title.group(1) if title else next((line for line in request.splitlines() if line.strip()), "")
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "request"
+    digest = hashlib.sha256(same_text(request).encode("utf-8")).hexdigest()[:8]
+    return REPLAY_ROOT / f"{slug}-{digest}"
+
+
+def replay_source(folder: Path) -> Path:
+    """Which recording to replay: REPLAY_FROM (anthropic or openai) if set, otherwise the only one there."""
+    wanted = os.environ.get("REPLAY_FROM")
+    recorded = sorted(p for p in folder.glob("*") if p.is_dir()) if folder.exists() else []
+    if wanted:
+        recorded = [p for p in recorded if p.name == wanted]
+    if not recorded:
+        raise StopRun("no replay recorded for this request; set LLM_PROVIDER to anthropic or openai "
+                      "to run the agents, or record one with RECORD_REPLAY=1")
+    if len(recorded) > 1:
+        names = ", ".join(p.name for p in recorded)
+        raise StopRun(f"several recordings for this request ({names}); choose one with REPLAY_FROM")
+    return recorded[0]
+
+
 # ---------- the pipeline ----------
 
 class Run:
@@ -131,6 +162,7 @@ class Run:
         self.out = out_dir
         self.standards = load_standards()
         self.stages: list[dict] = []
+        self.replay_dir: Path | None = None
         out_dir.mkdir(parents=True, exist_ok=True)
 
     def agent(self, stage: str, prompt_file: str, user_message: str) -> str:
@@ -140,7 +172,7 @@ class Run:
     def call(self, stage: str, system: str, user_message: str) -> str:
         """Call the model, record metrics, and enforce the run budget (OB-4, AG-8)."""
         try:
-            res: Completion = complete(stage, system, user_message)
+            res: Completion = complete(stage, system, user_message, replay_dir=self.replay_dir)
         except Exception as err:  # provider errors: bad key, unknown model, quota, network
             raise StopRun(f"{stage}: model call failed ({type(err).__name__}: {str(err)[:300]})") from err
         cost = cost_usd(res.model, res.input_tokens, res.output_tokens)
@@ -170,18 +202,21 @@ class Run:
     def write(self, name: str, text: str) -> None:
         (self.out / name).write_text(text.rstrip("\n") + "\n", encoding="utf-8")  # one final newline
 
-    def check_replay_matches_request(self) -> None:
-        """Replay outputs were recorded for one request. Never present them as the answer to another (AG-8)."""
-        recorded = REPLAY_DIR / "recorded-request.md"
-        if os.environ.get("RECORD_REPLAY") == "1" and provider_name() != "replay":
-            recorded.write_text(self.request, encoding="utf-8")
-        elif provider_name() == "replay" and same_text(recorded.read_text(encoding="utf-8")) != same_text(self.request):
-            raise StopRun("replay outputs were recorded for a different request; "
-                          "set LLM_PROVIDER to anthropic or openai to run the agents on this one")
+    def choose_replay_dir(self) -> None:
+        """Pick where recorded outputs are read from (replay) or saved to (RECORD_REPLAY=1)."""
+        folder = replay_folder(self.request)
+        if provider_name() == "replay":
+            self.replay_dir = replay_source(folder)
+            print(f"  replaying {self.replay_dir.relative_to(REPLAY_ROOT)}")
+        elif os.environ.get("RECORD_REPLAY") == "1":
+            self.replay_dir = folder / provider_name()
+            self.replay_dir.mkdir(parents=True, exist_ok=True)
+            (folder / "request.md").write_text(self.request.rstrip("\n") + "\n", encoding="utf-8")
+            print(f"  recording to replay/{self.replay_dir.relative_to(REPLAY_ROOT)}")
 
     def execute(self) -> dict:
         print(f"Intake pipeline ({provider_name()}, budget ${RUN_BUDGET_USD})")
-        self.check_replay_matches_request()
+        self.choose_replay_dir()
 
         prd = self.agent("prd", "1_prd.md", f"STANDARDS:\n{self.standards}\n\nREQUEST:\n{self.request}")
         self.write("prd.md", prd)
