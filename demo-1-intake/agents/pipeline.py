@@ -140,7 +140,8 @@ def replay_folder(request: str) -> Path:
 def replay_source(folder: Path) -> Path:
     """Which recording to replay: REPLAY_FROM (anthropic or openai) if set, otherwise the only one there."""
     wanted = os.environ.get("REPLAY_FROM")
-    recorded = sorted(p for p in folder.glob("*") if p.is_dir()) if folder.exists() else []
+    # only complete recordings count: a failed recording can leave an empty folder behind
+    recorded = sorted(p for p in folder.glob("*") if (p / "review.json").exists()) if folder.exists() else []
     if wanted:
         recorded = [p for p in recorded if p.name == wanted]
     if not recorded:

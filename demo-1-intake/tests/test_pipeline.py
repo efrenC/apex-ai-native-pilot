@@ -144,10 +144,20 @@ def test_recording_saves_one_folder_per_request_and_provider(tmp_path, monkeypat
 def test_two_recordings_need_a_choice(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "REPLAY_ROOT", tmp_path)
     folder = pipeline.replay_folder(EXAMPLE.read_text())
-    (folder / "anthropic").mkdir(parents=True)
-    (folder / "openai").mkdir()
+    for name in ("anthropic", "openai"):
+        (folder / name).mkdir(parents=True)
+        (folder / name / "review.json").write_text("{}")
+    (folder / "half-recorded").mkdir()  # a failed recording: ignored
     monkeypatch.delenv("REPLAY_FROM", raising=False)
     with pytest.raises(StopRun, match="REPLAY_FROM"):
         pipeline.replay_source(folder)
     monkeypatch.setenv("REPLAY_FROM", "openai")
     assert pipeline.replay_source(folder).name == "openai"
+
+
+def test_empty_recording_folder_is_ignored(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "REPLAY_ROOT", tmp_path)
+    folder = pipeline.replay_folder(EXAMPLE.read_text())
+    (folder / "anthropic").mkdir(parents=True)  # left behind by a failed recording
+    with pytest.raises(StopRun, match="no replay recorded"):
+        pipeline.replay_source(folder)
