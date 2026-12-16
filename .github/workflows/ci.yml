@@ -117,4 +117,4 @@ jobs:
       - name: Generated acceptance tests are collectable
         run: |
           pip install pytest
-          python -m pytest -q specs
+          python -m pytest -q --import-mode=importlib specs   # every package has its own test_acceptance.py

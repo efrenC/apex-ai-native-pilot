@@ -109,3 +109,14 @@ def test_provider_error_stops_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "complete", broken)
     with pytest.raises(StopRun, match="model call failed"):
         pipeline.run(EXAMPLE, tmp_path)
+
+
+def test_story_text_reads_as_one_sentence():
+    from agents.pipeline import render_stories
+    data = {"epic": "E", "stories": [{
+        "id": "S1", "title": "T", "estimate_days": 1, "standards": [],
+        "as_a": "Bill payer", "i_want": "Advance notice.", "so_that": "I know when.",
+        "acceptance_tests": [{"name": "n", "given": "An MCP client.", "when": "It calls.", "then": "It works."}]}]}
+    text = render_stories(data)
+    assert "As a bill payer, I want advance notice, so that I know when." in text
+    assert "Given an MCP client; when it calls; then it works." in text

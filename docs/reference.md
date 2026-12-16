@@ -127,6 +127,29 @@ The workflow can write to the repo and open pull requests only because of **Sett
 
 To switch models, change `LLM_PROVIDER` and add the label again. No code changes.
 
+#### How a setting gets from GitHub to the code
+
+Take `OPENAI_MODEL` as the example; every setting above follows the same path.
+
+1. **GitHub stores it.** You create it under Settings › Secrets and variables › Actions › **Variables**, for example `OPENAI_MODEL` = `gpt-6.2-astra`. Until you create it, it doesn't exist.
+2. **The workflow passes it to the run.** In `.github/workflows/intake.yml`, the job's `env:` block copies it into the run as an environment variable:
+   ```yaml
+   OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+   ```
+   `vars.` reads variables; `secrets.` reads secrets (`ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}`). If the variable doesn't exist, the run gets an empty value.
+3. **The code reads it, with a default.** `demo-1-intake/agents/llm.py`:
+   ```python
+   "openai": os.environ.get("OPENAI_MODEL") or "gpt-6.2-astra",
+   ```
+   An empty or missing value falls back to the default, so an unset variable never breaks a run.
+
+The same pattern applies to the others:
+- `LLM_PROVIDER` is read in `llm.py` (`provider_name()`). The workflow defaults it to `replay`.
+- `MAX_RUN_COST_USD` is read in `pipeline.py` (`RUN_BUDGET_USD`). The workflow defaults it to `1`.
+- The API keys are read by the Anthropic and OpenAI client libraries themselves.
+
+On a laptop there is no step 1 or 2. Set the environment variable in the shell before running, for example `$env:OPENAI_MODEL="gpt-6.2-astra"` in PowerShell.
+
 ### Where to see what happened
 
 | To see | Go to |
