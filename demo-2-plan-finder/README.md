@@ -31,7 +31,7 @@ python -m plan_finder.demo_client       # scripted shoppers over real MCP, then 
 python -m plan_finder.insights          # what AI shoppers told us
 ```
 
-### Claude Desktop (primary live demo)
+### Claude Desktop with a local config (only if your app version loads local servers)
 
 Add to `%APPDATA%\Claude\claude_desktop_config.json` (Windows) and restart Claude Desktop:
 
@@ -49,14 +49,19 @@ Add to `%APPDATA%\Claude\claude_desktop_config.json` (Windows) and restart Claud
 
 Then ask: *"We're a family of four, both of us work from home, at 2201 Lakeview Dr, 43220. What internet should we get, and can we add two phone lines?"*
 
-### Hosted for ChatGPT (backup / second surface)
+### Hosted, for Claude and ChatGPT (the live demo)
 
 ```bash
-python -m plan_finder.server --http      # serves http://localhost:8000/mcp
-cloudflared tunnel --url http://localhost:8000   # quick public HTTPS URL, or deploy the Dockerfile
+python -m plan_finder.server --http      # serves http://127.0.0.1:8000/mcp
+cloudflared tunnel --url http://127.0.0.1:8000 --http-host-header 127.0.0.1:8000
 ```
 
-In ChatGPT: **Settings → Apps & Connectors → Advanced → Developer mode**, then add a connector with the `https://…/mcp` URL.
+The server only accepts requests addressed to itself (DNS-rebinding protection), so the tunnel must present the local address: that's what `--http-host-header` does. Without it, every request through the tunnel gets HTTP 421. The quick tunnel prints a new `https://….trycloudflare.com` address each time it starts; the connector URL is that address plus `/mcp`.
+
+- **Claude:** Customize › Connectors › add a custom connector with the `https://…/mcp` URL.
+- **ChatGPT (web):** chatgpt.com/plugins › **+** › Add custom MCP server, with the same URL. Worked on a free account in rehearsal.
+
+For a stable address, deploy the Dockerfile instead.
 
 ### Try these addresses
 
