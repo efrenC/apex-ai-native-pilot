@@ -54,6 +54,13 @@ def extract_json(text: str, stage: str) -> dict:
         raise StopRun(f"{stage}: model output is not valid JSON ({err}); needs a human look") from err
 
 
+REPAIR_PROMPT = (
+    "You repair JSON. You receive text that should be one JSON object and the parser error. "
+    "Return ONLY the corrected JSON object with the same content. "
+    "Inside string values, use single quotes, never double quotes."
+)
+
+
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
     """Dollar cost of one call, using the rates in pricing.json (placeholders until contracted)."""
     table = PRICING["per_million_tokens"]
@@ -117,8 +124,11 @@ class Run:
         out_dir.mkdir(parents=True, exist_ok=True)
 
     def agent(self, stage: str, prompt_file: str, user_message: str) -> str:
-        """Call one agent, record its metrics, and enforce the run budget (OB-4, AG-8)."""
-        system = (PROMPTS / prompt_file).read_text(encoding="utf-8")
+        """Call one agent using its prompt file."""
+        return self.call(stage, (PROMPTS / prompt_file).read_text(encoding="utf-8"), user_message)
+
+    def call(self, stage: str, system: str, user_message: str) -> str:
+        """Call the model, record metrics, and enforce the run budget (OB-4, AG-8)."""
         res: Completion = complete(stage, system, user_message)
         cost = cost_usd(res.model, res.input_tokens, res.output_tokens)
         self.stages.append({
@@ -130,6 +140,16 @@ class Run:
         if self.total_cost() > RUN_BUDGET_USD:
             raise StopRun(f"run cost ${self.total_cost()} exceeded budget ${RUN_BUDGET_USD}")
         return res.text
+
+    def agent_json(self, stage: str, prompt_file: str, user_message: str) -> dict:
+        """Call an agent that must return JSON. One repair attempt, then stop (AG-8)."""
+        text = self.agent(stage, prompt_file, user_message)
+        try:
+            return extract_json(text, stage)
+        except StopRun as first_error:
+            print(f"  [{stage}] output was not valid JSON; one repair attempt")
+            repaired = self.call(f"{stage}_repair", REPAIR_PROMPT, f"ERROR: {first_error}\n\nTEXT:\n{text}")
+            return extract_json(repaired, stage)
 
     def total_cost(self) -> float:
         return round(sum(s["cost_usd"] for s in self.stages), 4)
@@ -153,17 +173,15 @@ class Run:
         prd = self.agent("prd", "1_prd.md", f"STANDARDS:\n{self.standards}\n\nREQUEST:\n{self.request}")
         self.write("prd.md", prd)
 
-        stories_text = self.agent("stories", "2_stories.md", f"STANDARDS:\n{self.standards}\n\nPRD:\n{prd}")
-        stories = extract_json(stories_text, "stories")
+        stories = self.agent_json("stories", "2_stories.md", f"STANDARDS:\n{self.standards}\n\nPRD:\n{prd}")
         self.write("stories.json", json.dumps(stories, indent=2))
         self.write("stories.md", render_stories(stories))
         n_tests = write_acceptance_tests(stories, self.out / "test_acceptance.py")
 
-        review_text = self.agent(
+        review = self.agent_json(
             "review", "3_review.md",
             f"STANDARDS:\n{self.standards}\n\nPRD:\n{prd}\n\nSTORIES:\n{json.dumps(stories, indent=2)}",
         )
-        review = extract_json(review_text, "review")
         self.write("standards-review.md", render_review(review))
 
         metrics = {

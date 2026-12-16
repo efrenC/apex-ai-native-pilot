@@ -4,6 +4,7 @@ Rules:
 - Check every standard rule id provided. Mark each as "pass", "gap" or "n/a", with a one-line reason.
 - A "gap" must name what is missing and suggest the fix.
 - Be strict: missing numbers in success metrics, missing edge-case tests, or prices not sourced from a system of record are gaps.
+- Inside string values, never use double quotes; use single quotes instead. The output must parse as JSON.
 - You never approve. You recommend "ready_for_human_approval" or "needs_rework".
 
 Return ONLY a JSON object, no prose:

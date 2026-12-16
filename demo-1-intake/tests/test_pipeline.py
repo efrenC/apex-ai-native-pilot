@@ -74,3 +74,30 @@ def test_replay_refuses_a_different_request(tmp_path, monkeypatch):
     other = Path(__file__).resolve().parents[1] / "examples" / "request-billing-faq.md"
     with pytest.raises(StopRun, match="different request"):
         pipeline.run(other, tmp_path)
+
+
+def _fake_model(replies):
+    """A stand-in model that returns the given replies in order."""
+    from agents.llm import Completion
+
+    def fake(stage, system, user, max_tokens=8000):
+        return Completion(replies.pop(0), 100, 100, 0.0, "fake", "claude-sonnet-5-5")
+    return fake
+
+
+def test_invalid_json_gets_one_repair(tmp_path, monkeypatch):
+    test = {"name": "n", "given": "g", "when": "w", "then": "t"}
+    story = {"id": "S1", "title": "T", "as_a": "a", "i_want": "b", "so_that": "c",
+             "estimate_days": 1, "standards": [], "acceptance_tests": [test]}
+    good = json.dumps({"epic": "E", "stories": [story]})
+    review = json.dumps({"recommendation": "ready_for_human_approval", "summary": "ok", "checks": [],
+                         "gaps_to_fix": [], "questions_for_human": []})
+    monkeypatch.setattr(pipeline, "complete", _fake_model(["# PRD", '{"epic": "E", "stories": [', good, review]))
+    metrics = pipeline.run(EXAMPLE, tmp_path)
+    assert [s["stage"] for s in metrics["stages"]] == ["prd", "stories", "stories_repair", "review"]
+
+
+def test_second_invalid_json_stops_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "complete", _fake_model(["# PRD", "{broken", "{still broken"]))
+    with pytest.raises(StopRun, match="not valid JSON"):
+        pipeline.run(EXAMPLE, tmp_path)
