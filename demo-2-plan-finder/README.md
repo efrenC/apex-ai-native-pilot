@@ -81,19 +81,8 @@ plan_finder/
   server.py       The MCP layer: three tools + one resource. Each tool looks up the address, calls catalog, logs an event.
   events.py       Append-only JSON-lines event log. Addresses are hashed before logging (SD-1).
   insights.py     Turns the event log into "what AI shoppers told us" (funnel, needs, unserved demand).
-  demo_client.py  A real MCP client that plays four shoppers through the server (backup for the live demo).
+  demo_client.py  A real MCP client that plays four shoppers through the server; runs offline.
 tests/            16 tests: one per acceptance criterion, plus standards checks (no PII in logs or URLs).
 ```
 
 Why it is split this way: the rules in `catalog.py` are the part Apex must trust, so they have no dependency on MCP or any model ([ADR 0004](../docs/adr/0004-prices-from-systems-of-record.md)). `server.py` is a thin adapter that could be swapped for REST or a future protocol ([ADR 0002](../docs/adr/0002-mcp-for-ai-assistants.md)).
-
-### Changes the panel might ask for, and where to make them
-
-| Ask | Where | Size |
-| --- | --- | --- |
-| Add or reprice a plan | `data/plans.json` (and `availability_tiers`) | Data only |
-| Change who gets which plan | `NEED_TO_MIN_TIER` and `recommend()` in `catalog.py` | A few lines + a test |
-| Add a new need, e.g. "smart_home" | `NEED_TO_MIN_TIER` in `catalog.py`; mention it in the `recommend_plan` docstring | 2 lines + a test |
-| Add a bundle discount for mobile lines | `mobile_quote()` in `catalog.py` | Small + tests |
-| New tool, e.g. `compare_plans` | New `@mcp.tool()` function in `server.py` calling `catalog` | Small |
-| Rate limiting / agent identification (SD-2) | Middleware in front of the HTTP transport | Medium; flagged as a gap by the Demo 1 review |

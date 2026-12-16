@@ -72,17 +72,6 @@ replay/         Recorded outputs for offline runs: replay/<request-title>-<hash>
 tests/          15 tests of the pipeline itself: JSON parsing and repair, cost math, test generation, budget stop, replay rules, full replay run.
 ```
 
-Automatic stops (AG-8) are implemented as `StopRun`: unparsable model output, or run cost above `MAX_RUN_COST_USD` (default $1).
+Automatic stops (AG-8) are implemented as `StopRun`: a failed model call, output that still can't be parsed after one repair attempt, run cost above `MAX_RUN_COST_USD` (default $1), or a replay recorded for a different request.
 
 Run the tests: `python -m pytest -q`
-
-### Changes the panel might ask for, and where to make them
-
-| Ask | Where | Size |
-| --- | --- | --- |
-| Make the PRD stricter (e.g. require a risk section) | `prompts/1_prd.md` and `templates/prd.md` | Text only |
-| Add a new standard the reviewer must check | A new rule in `standards/*.md` (the reviewer reads every file) | Text only |
-| Add a stage, e.g. "security threat model" | New prompt file + one `self.agent(...)` call in `Run.execute()` | Small |
-| Use a cheaper model for drafting only | `ANTHROPIC_MODEL` per stage in `llm.py` (see OB table) | Small |
-| Stop the run when the reviewer says `needs_rework` | Check `review["recommendation"]` in `Run.execute()` and raise `StopRun` | 2 lines |
-| Post the package to Jira instead of a PR | Replace the PR step in `.github/workflows/intake.yml` with a Jira MCP or API call | Medium |
