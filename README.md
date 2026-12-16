@@ -24,6 +24,7 @@ AGENTS.md / CLAUDE.md  Instructions every coding agent reads first
 standards/             Codified architecture, coding, review, testing, security, agent guardrails, observability and cost
 templates/             PRD template
 docs/adr/              Architecture Decision Records: why the code is built this way
+docs/reference.md      Reference notes behind the deck (e.g. identity federation)
 specs/                 Ready packages produced by Demo 1 (the Plan Finder spec is here)
 data/                  Demo Data Kit: plans, prices, sample addresses
 .github/workflows/     intake.yml (agentic intake), ci.yml (tests and Definition-of-Ready checks)

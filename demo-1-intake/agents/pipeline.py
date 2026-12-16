@@ -23,7 +23,7 @@ import os
 import re
 from pathlib import Path
 
-from .llm import Completion, complete, provider_name
+from .llm import REPLAY_DIR, Completion, complete, provider_name
 from .testgen import write_acceptance_tests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,6 +99,11 @@ def render_review(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def same_text(text: str) -> str:
+    """Compare requests ignoring line endings and extra spaces."""
+    return " ".join(text.split())
+
+
 # ---------- the pipeline ----------
 
 class Run:
@@ -132,8 +137,18 @@ class Run:
     def write(self, name: str, text: str) -> None:
         (self.out / name).write_text(text.rstrip("\n") + "\n", encoding="utf-8")  # one final newline
 
+    def check_replay_matches_request(self) -> None:
+        """Replay outputs were recorded for one request. Never present them as the answer to another (AG-8)."""
+        recorded = REPLAY_DIR / "recorded-request.md"
+        if os.environ.get("RECORD_REPLAY") == "1" and provider_name() != "replay":
+            recorded.write_text(self.request, encoding="utf-8")
+        elif provider_name() == "replay" and same_text(recorded.read_text(encoding="utf-8")) != same_text(self.request):
+            raise StopRun("replay outputs were recorded for a different request; "
+                          "set LLM_PROVIDER to anthropic or openai to run the agents on this one")
+
     def execute(self) -> dict:
         print(f"Intake pipeline ({provider_name()}, budget ${RUN_BUDGET_USD})")
+        self.check_replay_matches_request()
 
         prd = self.agent("prd", "1_prd.md", f"STANDARDS:\n{self.standards}\n\nREQUEST:\n{self.request}")
         self.write("prd.md", prd)

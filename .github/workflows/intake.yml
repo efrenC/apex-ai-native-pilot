@@ -1,4 +1,4 @@
-﻿name: Agentic intake
+name: Agentic intake
 
 # Human gate 1: a person adds the "intake" label to a request issue.
 # Agents draft the ready package and open a pull request.
@@ -47,7 +47,8 @@ jobs:
         working-directory: demo-1-intake
         run: |
           START=$(date +%s)
-          python -m agents.pipeline ../request.md --out ../specs/issue-$ISSUE | tee ../intake.log
+          set -o pipefail
+          python -m agents.pipeline ../request.md --out ../specs/issue-$ISSUE 2>&1 | tee ../intake.log
           echo "WALL_SECONDS=$(( $(date +%s) - START ))" >> $GITHUB_ENV
 
       - name: Run generated acceptance tests (expected to fail until built)
@@ -81,3 +82,9 @@ jobs:
           gh pr create --base main --head "$BRANCH" --title "Intake: #$ISSUE ready package" \
             --body-file pr.md --label agent-authored || gh pr edit "$BRANCH" --body-file pr.md
           gh issue comment "$ISSUE" --body "Ready package drafted in ${WALL_SECONDS}s. Awaiting human approval in the linked pull request."
+
+      - name: Tell the requester if the run stopped (AG-8)
+        if: failure()
+        run: |
+          REASON=$(grep -h "STOPPED" intake.log 2>/dev/null | tail -n 1)
+          gh issue comment "$ISSUE" --body "Intake agents stopped before drafting a package. ${REASON:-See the Actions log.} No pull request was opened."

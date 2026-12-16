@@ -67,3 +67,10 @@ def test_generated_acceptance_suite_runs(tmp_path, monkeypatch):
     result = subprocess.run([sys.executable, "-m", "pytest", "-q", str(tmp_path / "test_acceptance.py")],
                             capture_output=True, text=True)
     assert "12 xfailed" in result.stdout
+
+
+def test_replay_refuses_a_different_request(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "replay")
+    other = Path(__file__).resolve().parents[1] / "examples" / "request-billing-faq.md"
+    with pytest.raises(StopRun, match="different request"):
+        pipeline.run(other, tmp_path)
