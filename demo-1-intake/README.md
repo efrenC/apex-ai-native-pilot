@@ -69,7 +69,7 @@ agents/
   pricing.json  Token rates (placeholders) and the baseline assumption.
 prompts/        One Markdown file per agent. Reviewed like code.
 replay/         Recorded outputs for offline runs: replay/<request-title>-<hash>/<provider>/. Replay only answers the exact request it was recorded for.
-tests/          15 tests of the pipeline itself: JSON parsing and repair, cost math, test generation, budget stop, replay rules, full replay run.
+tests/          17 tests of the pipeline itself: JSON parsing and repair, cost math, test generation (including a code-injection attempt), budget stop, replay rules, full replay run.
 ```
 
 Automatic stops (AG-8) are implemented as `StopRun`: a failed model call, output that still can't be parsed after one repair attempt, run cost above `MAX_RUN_COST_USD` (default $1), or a replay recorded for a different request.
