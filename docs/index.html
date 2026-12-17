@@ -106,8 +106,7 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
     <tr><td>Making the offer machine-readable so AI assistants can sell it</td><td>A chatbot on the support page that answers questions the website already answers</td></tr>
     <tr><td>Standards that <b>CI checks on every change</b>, so people and agents follow the same rules</td><td>Standards documents nobody's pipeline checks, or tribal knowledge re-explained to every agent</td></tr>
   </table>
-  <p class="src"><span class="tag persp">Perspective</span> A simple test: if a metric can't go down, it isn't measuring anything. Capable engineers don't believe in magic; trust comes from observable, test-gated agent work.</p>
-  <p class="src">10. Gartner, "Why 50% of GenAI projects fail".</p>
+  <p class="src"><span class="tag persp">Perspective</span> A simple test: if a metric can't go down, it isn't measuring anything. Capable engineers don't believe in magic; trust comes from observable, test-gated agent work. · 10. Gartner, "Why 50% of GenAI projects fail".</p>
   <div class="foot"><span>Supporting thought 1</span><span>4</span></div>
 </section>
 
@@ -214,16 +213,16 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
     <div class="card">
       <h3>What you'll see live</h3>
       <ol style="padding-left:20px;margin:0">
-        <li>In Claude Desktop: "Family of four, both work from home, 2201 Lakeview Dr 43220. What should we get, plus two phone lines?"</li>
+        <li>In Claude: "Family of four, both work from home, 2201 Lakeview Dr 43220. What should we get, plus two phone lines?"</li>
         <li>The assistant calls Plan Finder and recommends Apex 500 at $55 for 12 months, then $80, plus $60 for two lines, with disclosure.</li>
         <li>A gaming household where Gig isn't offered gets an honest downgrade. An unserved address logs demand.</li>
-        <li>The same server, hosted over HTTPS, answers inside ChatGPT.</li>
+        <li>The same server, at the same URL, answers inside ChatGPT.</li>
         <li>The insights report shows what Apex learned.</li>
       </ol>
     </div>
     <div class="card">
       <h3>Real vs imagined</h3>
-      <p><span class="tag real">Real</span>MCP server, pricing and eligibility rules, disclosures, event log, insights, 16 tests; runs in Claude Desktop and over HTTPS.</p>
+      <p><span class="tag real">Real</span>MCP server, pricing and eligibility rules, disclosures, event log, insights, 16 tests; connected to Claude and ChatGPT as a remote MCP server over HTTPS.</p>
       <p><span class="tag imag">Imagined</span>Serviceability for 8 sample addresses; the checkout URL.</p>
       <p><b>What it would take:</b> read-only API to Apex serviceability; broadband label data per address; checkout accepting a pre-filled cart; rate limiting and agent identification (PAP); listing in the ChatGPT app directory and Google's agent surfaces.</p>
       <p><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot/tree/main/demo-2-plan-finder">Demo 2 code</a></p>
@@ -284,13 +283,14 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
 <!-- 13. Economics -->
 <section class="slide" id="s13">
   <div class="kicker">Supporting thought 3 · Headcount, talent and token economics</div>
-  <h2>Tokens are cheap; review time is not. Expect smaller delivery teams, and plan for it openly</h2>
+  <h2>Tokens are cheap; review time is not. Teams get smaller and reshaped, and Apex should plan for it openly</h2>
   <div class="grid g3">
-    <div class="card accent"><h3>Economics model</h3><p>Today: loaded engineer cost → output.<br>AI-native: loaded engineer cost + tokens → output.</p><p>Track cost per delivered story and lead time per story, before vs after. Optimize model use: smaller models for drafting, larger only for review.</p><p><span class="tag fact">Fact</span> Demo 1's sample run used about 27,000 tokens, roughly $0.13 at placeholder rates. The real cost is the human time to review what agents produce, so that is what the pilot measures and reduces.</p><p class="src">Token rates are placeholders until Apex's contracted prices are set.</p></div>
-    <div class="card"><h3>Headcount</h3><p><span class="tag persp">Perspective</span> Delivery teams get smaller. Roles that exist mainly to move information between people shrink first: hand-off analysis, manual testing, status reporting. Saying otherwise would cost Apex's trust later.</p><p><span class="tag proj">Projection</span> For the same roadmap, 20–30% fewer people in hand-off-heavy roles over 18–24 months. The pilot tests this hypothesis. Capacity is reinvested in the roadmap for the first two quarters; decisions are made role by role, on evidence.</p></div>
-    <div class="card"><h3>Talent</h3><p>The money moves to people who can judge agent output: BAs become spec owners, QA becomes eval engineering, senior engineers become reviewers and standards owners. New role: agent platform engineer. Apex staff on the pilot become the coaches for scale-out.</p></div>
+    <div class="card accent"><h3>Economics model</h3><p>Today: loaded engineer cost → output.<br>AI-native: loaded engineer cost + tokens → output.</p><p>Track cost and lead time per delivered story, before vs after; use smaller models for drafting.</p><p><span class="tag fact">Fact</span> A Demo 1 run costs well under $0.30 in tokens (placeholder rates). The real cost is human review time, so that is what the pilot measures and reduces.</p></div>
+    <div class="card"><h3>Headcount</h3><p><span class="tag fact">Fact</span> Gartner expects 60% of organizations to run smaller software teams by 2029 (15% in 2026), and calls it restructuring, not cost cutting.<sup>11</sup></p><p><span class="tag fact">Fact</span> In a 655-company study, coding agents raised pull requests by about a third; finished work barely moved and headcount didn't change. Review is the bottleneck.<sup>12</sup></p><p><span class="tag persp">Perspective</span> Hand-off roles shrink first. The pilot measures where capacity is freed, role by role; any reduction follows that evidence.</p></div>
+    <div class="card"><h3>Talent</h3><p>The money moves to people who can judge agent output: BAs become spec owners, QA becomes eval engineering, senior engineers become reviewers and standards owners. New role: agent platform engineer.</p><p>Keep hiring juniors: cutting the entry level hollows out the pipeline.<sup>11</sup> Employment of 22–25-year-old developers is already down about 20% since late 2022.<sup>13</sup></p></div>
   </div>
   <div class="card" style="margin-top:16px"><h3>Commercial model <span class="tag persp">Proposal</span></h3><p>The Firm puts a share of its fees at risk, paid when the week-12 scorecard hits the agreed thresholds. Token spend is billed at cost with a cap agreed in week 0.</p></div>
+  <p class="src">11. Gartner, July 2026 · 12. Chen &amp; Stratton, Harvard working paper (Jellyfish data), Nov 2026 revision · 13. Brynjolfsson, Chandar &amp; Chen, Stanford Digital Economy Lab ("Canaries in the Coal Mine?"), descriptive, not causal.</p>
   <div class="foot"><span>Supporting thought 3</span><span>13</span></div>
 </section>
 
@@ -355,6 +355,9 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
     <li><a href="https://www.parksassociates.com/blogs/broadband-communications/broadband-competition-shifts">Broadband competition shifts, Parks Associates</a>; <a href="https://fred.stlouisfed.org/series/TTLHH">Total households, US Census Bureau via FRED</a> (2025)</li>
     <li><a href="https://www.searchenginejournal.com/ai-search-isnt-replacing-google-its-layering-on-top-similarweb-data/">AI search isn't replacing Google, it's layering on top, Search Engine Journal</a></li>
     <li><a href="https://www.gartner.com/en/articles/genai-project-failure">Why 50% of GenAI projects fail, Gartner</a></li>
+    <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-07-07-gartner-predicts-60-percent-of-organizations-will-adopt-smaller-software-engineering-teams-by-2029">Gartner predicts 60% of organizations will adopt smaller software engineering teams by 2029</a> (July 2026)</li>
+    <li><a href="https://www.beri.net/article/harvard-jellyfish-study-ai-coding-agents-code-review-bottleneck-output-employment-engineering-org-design">AI coding agents lift pull requests 35.7%, Harvard study finds</a> (Chen &amp; Stratton, Nov 2026 revision)</li>
+    <li><a href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/">Canaries in the Coal Mine? Six facts about the recent employment effects of AI, Stanford Digital Economy Lab</a></li>
     <li>Case exercise brief and Demo Data Kit (Apex Communications is fictional)</li>
   </ol>
   <p style="margin-top:16px"><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot">Repository: demos, standards, specs</a></p>
