@@ -26,7 +26,9 @@ def write_acceptance_tests(stories: dict, path: Path) -> int:
     for s in stories["stories"]:
         for t in s["acceptance_tests"]:
             count += 1
-            name = f"test_{s['id'].lower()}_{_ident(t['name'])}"
+            # Model output becomes code here, so every piece is sanitized: identifiers to [a-z0-9_],
+            # free text only inside a repr() string literal (SD-3, LLM05).
+            name = f"test_{_ident(str(s['id']))}_{_ident(str(t['name']))}"
             doc = f"{s['id']} {s['title']}: Given {t['given']}; when {t['when']}; then {t['then']}."
             lines += [
                 '@pytest.mark.xfail(reason="Not implemented yet", strict=False)',

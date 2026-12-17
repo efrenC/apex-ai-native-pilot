@@ -7,6 +7,8 @@
 - **SD-5** Prices and eligibility shown to a customer must come from the system of record, never from model text.
 - **SD-6** Regulatory disclosures (e.g., broadband label fields) travel with every price returned to an agent.
 - **SD-7** No secrets or personal data in the repo, ever. Pre-commit hooks block them on the laptop; CI blocks them again on every pull request and scans the full history.
+- **SD-9** Least privilege in pipelines. Model keys exist only in the step that calls the model; the repository token only in steps that talk to GitHub; generated code never runs where either is available. Model output that becomes code is sanitized first: identifiers reduced to safe characters, free text only inside string literals.
+- **SD-10** Dependencies come from approved registries and are locked with hashes before agents write production code; a package an agent suggests is checked to exist and be the intended one before it is added.
 - **SD-8** OWASP is the baseline. Every pull request is checked against the OWASP Top 10 (web), the OWASP API Security Top 10 (the Plan Finder is an API) and the OWASP Top 10 for LLM Applications (the agents and the MCP server).
 
 ## OWASP coverage: what is checked, and how
@@ -25,8 +27,8 @@
 | A10 SSRF | Server makes no outbound calls from user input | Semgrep |
 | API4 Unrestricted resource consumption / LLM10 Unbounded consumption | Rate limits (SD-2); run budget stop (AG-8, OB-4) | Test `budget_stop` |
 | LLM02 Sensitive information disclosure | No PII in prompts, logs, URLs or commits (SD-1, SD-7) | PII hook, tests |
-| LLM05 Improper output handling | Prices and eligibility from systems of record, never model text (SD-5) | Plan Finder tests |
-| LLM06 Excessive agency | Agents draft, humans approve; no merge, deploy or spend rights (AG) | Workflow permissions; PR gate |
+| LLM05 Improper output handling | Prices and eligibility from systems of record, never model text (SD-5); model output sanitized before it becomes code (SD-9) | Plan Finder tests; `test_generated_tests_cannot_smuggle_code` |
+| LLM06 Excessive agency | Intake agents have no tools: they return text only. Agents draft, humans approve; no merge, deploy or spend rights (AG); keys scoped to one step (SD-9) | Workflow permissions; PR gate |
 | LLM09 Misinformation | Standards review agent; human approval of every package | PR gate |
 
 ## Pre-commit hooks (run `python -m pre_commit install` once per clone)

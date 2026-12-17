@@ -26,13 +26,14 @@ jobs:
       ISSUE: ${{ github.event.issue.number || inputs.issue_number }}
       LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'replay' }}
       MAX_RUN_COST_USD: ${{ vars.MAX_RUN_COST_USD || '1' }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
       OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-      GH_TOKEN: ${{ github.token }}
+    # Least privilege (SD-9): model keys exist only in the step that calls the models, and the
+    # GitHub token only in the steps that talk to GitHub. Generated code never runs beside either.
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false   # no token left in .git/config for later steps
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -40,12 +41,17 @@ jobs:
         run: pip install -r demo-1-intake/requirements.txt
 
       - name: Fetch the request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh issue view "$ISSUE" --json title,body --jq '"# " + .title + "\n\n" + .body' > request.md
           cat request.md
 
       - name: Run intake agents
         working-directory: demo-1-intake
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           START=$(date +%s)
           set -o pipefail
@@ -58,7 +64,10 @@ jobs:
           python -m pytest -q specs/issue-$ISSUE/test_acceptance.py || true
 
       - name: Open pull request for human approval
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh auth setup-git
           BRANCH="intake/issue-$ISSUE"
           git config user.name "intake-agent"
           git config user.email "intake-agent@users.noreply.github.com"
@@ -86,6 +95,8 @@ jobs:
 
       - name: Tell the requester if the run stopped (AG-8)
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           REASON=$(grep -h "STOPPED" intake.log 2>/dev/null | tail -n 1)
           [ -z "$REASON" ] && REASON=$(tail -n 3 intake.log 2>/dev/null)

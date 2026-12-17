@@ -155,7 +155,7 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
       <h3>Real vs imagined</h3>
       <p><span class="tag real">Real</span>Agents, prompts, codified standards, test generation, metrics, Issue → Action → PR flow, model switching.</p>
       <p><span class="tag imag">Imagined</span>Apex's Jira and approval chain (GitHub stands in); the 10-day intake baseline (assumption, measured in week 1).</p>
-      <p><b>What it would take to make it real at Apex:</b> Jira and Confluence connectors (MCP), Apex's standards in /standards, the approved model gateway, and SSO.</p>
+      <p><b>What it would take to make it real at Apex:</b> Jira and Confluence connectors (MCP), Apex's standards in /standards, access to Apex's approved models through a gateway (Apex's own, or a thin one the pilot sets up), and SSO.</p>
       <p><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot/tree/main/demo-1-intake">Demo 1 code</a><a class="cta alt" href="https://github.com/efrenC/apex-ai-native-pilot/tree/main/specs/ai-shopping-plan-finder">Sample package</a></p>
     </div>
   </div>
@@ -253,7 +253,7 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
     <tr><th>Role</th><th>From</th><th>Why this role</th></tr>
     <tr><td>Pilot lead / AI-native delivery architect</td><td>Firm</td><td>Owns the operating model, standards, scorecard and the investment case</td></tr>
     <tr><td>Product owner (Digital Sales)</td><td>Apex</td><td>Approves every ready package; owns the launch metrics. The human decision-maker</td></tr>
-    <tr><td>Agent platform engineer</td><td>Firm</td><td>Builds and observes the agent pipeline, model gateway, cost tracking</td></tr>
+    <tr><td>Agent platform engineer</td><td>Firm</td><td>Builds the agent pipeline; connects to Apex's model gateway, or sets up a thin one (approved models only, cost tracking, logging)</td></tr>
     <tr><td>2 full-stack engineers</td><td>1 Apex + 1 Firm</td><td>Build Plan Finder with coding agents; Apex engineer learns by doing</td></tr>
     <tr><td>2 quality and eval engineers</td><td>1 Apex + 1 Firm</td><td>Write the cases that define good output, from Apex's pricing rules, disclosures and real Care calls, and make them the gate agents must pass. Apex owns the cases; the Firm brings the method and steps out by week 12</td></tr>
     <tr><td>Serviceability / BSS integration engineer</td><td>Apex</td><td>Read-only access to availability, catalog and checkout systems</td></tr>
@@ -300,13 +300,15 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
   <h2>The biggest risks are enterprise access, trust and attribution, not the technology</h2>
   <table>
     <tr><th>Risk</th><th>What we'd do</th></tr>
-    <tr><td>Security and data approvals take longer than the pilot</td><td>Security reviewer on the team from week 0; read-only adapters; no customer PII in logs; approved models only. Agents authenticate to Apex's approved models through identity federation (short-lived tokens from Apex's identity provider and CI), so no long-lived API keys sit in pipelines (<a href="https://github.com/efrenC/apex-ai-native-pilot/blob/main/docs/reference.md#identity-federation-for-model-access">how it works</a>)</td></tr>
+    <tr><td>An agent acts outside its remit</td><td>Demo 1's agents have no tools: they return text, so the worst case is a pull request a human rejects. Output that becomes code is sanitized and tested; keys live only in the step that calls the model; no merge, deploy or system-of-record rights</td></tr>
+    <tr><td>Security and data approvals take longer than the pilot</td><td>Security reviewer on the team from week 0; read-only adapters; no customer PII in logs; approved models only; locked dependencies from approved registries. Identity federation: short-lived tokens, no long-lived API keys in pipelines (<a href="https://github.com/efrenC/apex-ai-native-pilot/blob/main/docs/reference.md#identity-federation-for-model-access">how it works</a>)</td></tr>
     <tr><td>Serviceability data isn't available in real time</td><td>Start with a nightly extract for one region; keep the API contract stable so the real feed drops in later</td></tr>
     <tr><td>An assistant misquotes a price</td><td>Prices only from tools, never model text; disclosure on every price; automated audit of sampled responses</td></tr>
     <tr><td>Engineers distrust agent output</td><td>Every agent step observable in CI; tests before code; humans approve; Apex engineers on the team</td></tr>
     <tr><td>AI channel volume is too small to prove sales impact in 12 weeks</td><td>Measure influence too: lookups, hand-offs, assisted conversions; add a ChatGPT ads test; set the bar with Sales in week 0</td></tr>
     <tr><td>Results disappoint</td><td>Scorecard decides; narrow to what worked (e.g., intake only) or stop; Firm fees at risk align incentives</td></tr>
     <tr><td>Agent platforms and standards change mid-pilot</td><td>MCP as the stable interface; model-agnostic pipeline (Claude and OpenAI both run today)</td></tr>
+    <tr><td>Token spend grows unchecked at scale</td><td>A cap per run today; from week 0, monthly caps and alerts per team, with spend shown back to each team</td></tr>
   </table>
   <div class="foot"><span>Supporting thought 3</span><span>14</span></div>
 </section>
@@ -327,16 +329,25 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
 <!-- 16. Assumptions -->
 <section class="slide" id="s16">
   <div class="kicker">Assumptions</div>
-  <h2>Where we needed a fact about Apex, we assumed it and say so here</h2>
-  <ul>
-    <li>Apex's intake-to-ready takes about 10 business days today; to be replaced with measured Jira data in week 1.</li>
-    <li>Apex has, or can approve, at least one frontier model from Anthropic or OpenAI behind a gateway.</li>
-    <li>Serviceability can be queried through an internal API or a regional extract; checkout accepts a pre-filled cart link.</li>
-    <li>Plans, prices and rules are the case's Demo Data Kit; 8 sample addresses stand in for serviceability.</li>
-    <li>GitHub stands in for Apex's Jira and source control in Demo 1.</li>
-    <li>Token rates in the demo are placeholders until Apex's contracted prices are known.</li>
-    <li>Pilot scope is consumer broadband and mobile add-on; business plans are out of scope.</li>
-  </ul>
+  <h2>What the case tells us, and where we needed a fact about Apex and assumed it</h2>
+  <div class="grid g2">
+    <div class="card"><h3><span class="tag fact">Known</span> From the case brief, Q&amp;A and Data Kit</h3><ul style="margin:0;padding-left:18px">
+      <li>About 32 million broadband and wireless customers; growth has stalled.</li>
+      <li>Work is held up by intake tickets, backlog and Jira hygiene, approval chains, alignment and hand-offs. Apex uses Jira.</li>
+      <li>The partner may use its own AI tools and models, inside Apex's environment and approved model list.</li>
+      <li>Apex people will work on the team; Apex scales AI-native delivery only on evidence.</li>
+      <li>Plans and prices are the Demo Data Kit's; mobile is sold only with Apex internet; some addresses get any plan, some top out at Apex 500, some aren't served.</li>
+    </ul></div>
+    <div class="card"><h3><span class="tag proj">Assumed</span> To confirm in weeks 0–1</h3><ul style="margin:0;padding-left:18px">
+      <li>Intake-to-ready takes about 10 business days today; replaced with measured Jira data in week 1.</li>
+      <li>An Anthropic or OpenAI frontier model is, or can be, on Apex's approved list. If Apex has no model gateway, the pilot sets up a thin one in weeks 0–2.</li>
+      <li>Serviceability can be queried through an internal API or a regional extract; checkout accepts a pre-filled cart link.</li>
+      <li>The 8 sample addresses are ours, one or more for each of the Data Kit's three availability cases.</li>
+      <li>Token rates in the demo are placeholders until Apex's contracted prices are known.</li>
+      <li>Pilot scope is consumer broadband plus mobile; business plans are out (our choice).</li>
+    </ul></div>
+  </div>
+  <p class="src"><span class="tag persp">Note</span> In Demo 1, GitHub stands in for Apex's Jira and source control. The brief asks: "Where you need a fact about Apex, assume it and say so."</p>
   <div class="foot"><span>Assumptions</span><span>16</span></div>
 </section>
 
@@ -358,7 +369,7 @@ ul{margin:0 0 8px;padding-left:20px}li{margin:4px 0}
     <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-07-07-gartner-predicts-60-percent-of-organizations-will-adopt-smaller-software-engineering-teams-by-2029">Gartner predicts 60% of organizations will adopt smaller software engineering teams by 2029</a> (July 2026)</li>
     <li><a href="https://www.beri.net/article/harvard-jellyfish-study-ai-coding-agents-code-review-bottleneck-output-employment-engineering-org-design">AI coding agents lift pull requests 35.7%, Harvard study finds</a> (Chen &amp; Stratton, Nov 2026 revision)</li>
     <li><a href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/">Canaries in the Coal Mine? Six facts about the recent employment effects of AI, Stanford Digital Economy Lab</a></li>
-    <li>Case exercise brief and Demo Data Kit (Apex Communications is fictional)</li>
+    <li>Case exercise brief, Q&amp;A with Apex and Demo Data Kit (Apex Communications is fictional)</li>
   </ol>
   <p style="margin-top:16px"><a class="cta" href="https://github.com/efrenC/apex-ai-native-pilot">Repository: demos, standards, specs</a></p>
   <div class="foot"><span>Sources</span><span>17</span></div>

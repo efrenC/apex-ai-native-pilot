@@ -161,3 +161,19 @@ def test_empty_recording_folder_is_ignored(tmp_path, monkeypatch):
     (folder / "anthropic").mkdir(parents=True)  # left behind by a failed recording
     with pytest.raises(StopRun, match="no replay recorded"):
         pipeline.replay_source(folder)
+
+
+def test_generated_tests_cannot_smuggle_code(tmp_path):
+    """A story id or text crafted through a malicious request must never become executable code."""
+    evil = "S1(): import os; os.system('echo pwned') #"
+    stories = {"epic": "E", "stories": [{
+        "id": evil, "title": "T'''); import os #", "acceptance_tests": [
+            {"name": "x(): pass\nimport os", "given": "g\"\"\"", "when": "w", "then": "t"}]}]}
+    out = tmp_path / "test_acceptance.py"
+    write_acceptance_tests(stories, out)
+    import ast
+    tree = ast.parse(out.read_text())
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    imports = [n for n in tree.body if isinstance(n, ast.Import | ast.ImportFrom)]
+    assert len(funcs) == 1 and len(imports) == 1  # only the file's own `import pytest`
+    assert "system" not in [getattr(n, "attr", None) for n in ast.walk(funcs[0])]
