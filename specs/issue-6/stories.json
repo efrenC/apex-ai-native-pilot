@@ -1,0 +1,200 @@
+{
+  "epic": "Explain an upcoming promotion end on the billing page before the recurring service charge changes.",
+  "stories": [
+    {
+      "id": "S1",
+      "title": "Read the recorded promotion and charges",
+      "as_a": "Customer with the pilot promotion",
+      "i_want": "My notice to use the discount and charges on my billing record.",
+      "so_that": "I can trust the amount shown.",
+      "estimate_days": 2,
+      "standards": [
+        "AP-2",
+        "CS-1",
+        "SD-5",
+        "SD-6",
+        "TS-2",
+        "TS-3",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "match_billing_fixtures",
+          "given": "Approved SIT billing fixtures contain complete records for the active pilot promotion.",
+          "when": "The read-only adapter retrieves each record.",
+          "then": "Every discount name, end date, current and new recurring charge, effective date and required disclosure matches its fixture."
+        },
+        {
+          "name": "suppress_unverified_facts",
+          "given": "The source is unavailable or a required fact is missing or conflicting.",
+          "when": "The adapter is asked for notice facts.",
+          "then": "It returns no displayable notice and never substitutes a default $25 increase."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Check the notice window and qualifying service",
+      "as_a": "Customer approaching promotion end",
+      "i_want": "A notice only when the change applies to my subscribed service.",
+      "so_that": "I do not mistake another service's price for mine.",
+      "estimate_days": 2,
+      "standards": [
+        "AP-2",
+        "SD-5",
+        "TS-2",
+        "TS-3",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "check_calendar_boundaries",
+          "given": "An otherwise eligible account has a recorded promotion end date.",
+          "when": "Eligibility is checked using billing calendar dates.",
+          "then": "The account qualifies from 30 days before end through the day before end, but not earlier or on or after end."
+        },
+        {
+          "name": "limit_to_subscribed_service",
+          "given": "One address is unserved and another is partially served with one qualifying subscription.",
+          "when": "Eligibility is checked for both during the window.",
+          "then": "No service qualifies at the unserved address and only the qualifying subscription passes at the partially served address."
+        },
+        {
+          "name": "suppress_ambiguous_change",
+          "given": "An add-on or overlapping discount makes the new recurring service charge ambiguous.",
+          "when": "Eligibility is checked during the notice window.",
+          "then": "The service does not qualify for a notice."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Authorize notice access through REST and MCP",
+      "as_a": "Signed-in customer",
+      "i_want": "Only callers authorized for my account to retrieve my notice.",
+      "so_that": "My billing details stay private.",
+      "estimate_days": 2,
+      "standards": [
+        "AP-1",
+        "AP-3",
+        "AP-5",
+        "CS-1",
+        "SD-1",
+        "SD-2",
+        "SD-3",
+        "SD-6",
+        "TS-1",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "match_authorized_responses",
+          "given": "A versioned OpenAPI 3.1 contract and a typed, plainly described MCP tool are published before UI integration.",
+          "when": "A caller with approved customer-scoped authorization requests the same notice through both interfaces.",
+          "then": "Both return the same account-authorized billing facts and disclosures as data only."
+        },
+        {
+          "name": "deny_unauthorized_or_invalid_requests",
+          "given": "Test cases include an expired credential, an API key alone, another account's identifier and a malformed input.",
+          "when": "Each case is submitted to both interfaces.",
+          "then": "Both reject every case without returning account data."
+        },
+        {
+          "name": "limit_and_log_requests",
+          "given": "An identified client makes calls below and above the approved rate limit.",
+          "when": "Either interface processes the calls.",
+          "then": "Excess calls are throttled and every call logs caller, action, latency and outcome without personal data."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Assign pilot accounts before the notice window",
+      "as_a": "Care operations lead",
+      "i_want": "Eligible accounts randomly assigned to notice or holdout before their window opens.",
+      "so_that": "Visiting the billing page does not determine who enters the comparison.",
+      "estimate_days": 1,
+      "standards": [
+        "AP-4",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "assign_once_before_visits",
+          "given": "A holdout is approved and eligible accounts have not entered their notice windows.",
+          "when": "The managed experiment facility randomly assigns accounts.",
+          "then": "Each account has exactly one stored group assignment before its window opens, without requiring a page visit."
+        },
+        {
+          "name": "preserve_group_across_visits",
+          "given": "An assigned account opens its bill in separate sessions.",
+          "when": "Different service instances look up its group.",
+          "then": "Both retrieve the same assignment from the managed facility."
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Explain the recurring charge on the billing page",
+      "as_a": "Customer viewing my bill",
+      "i_want": "To see which discount ends, when it ends and what monthly service charge replaces the current one.",
+      "so_that": "I understand the change without mistaking it for a forecast of my total bill.",
+      "estimate_days": 2,
+      "standards": [
+        "AP-1",
+        "SD-5",
+        "SD-6",
+        "TS-1",
+        "TS-2",
+        "TS-3"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "explain_change_accessibly",
+          "given": "An eligible notice-group customer has verified billing facts.",
+          "when": "The customer first opens the billing page during the window.",
+          "then": "Visible and screen-reader content identically names the discount and labels its end date, current and new monthly service charges, effective date and disclosures."
+        },
+        {
+          "name": "preserve_ordinary_billing",
+          "given": "The viewer is in holdout, is ineligible or has a failed notice lookup.",
+          "when": "The billing page loads.",
+          "then": "Ordinary billing content and required notices remain available without the pilot notice."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Measure first-visit delivery and roll-off calls",
+      "as_a": "Care operations lead",
+      "i_want": "A report comparing delivery and call rates against pilot targets.",
+      "so_that": "I can judge whether the evidence supports expanding the notice.",
+      "estimate_days": 2,
+      "standards": [
+        "AP-2",
+        "SD-1",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "measure_first_visit_delivery",
+          "given": "Synthetic notice-group visits include repeated visits and missed first impressions.",
+          "when": "The report checks delivery against the 95% target.",
+          "then": "It divides accounts shown the notice on their first qualifying visit by all eligible notice-group accounts with a qualifying visit."
+        },
+        {
+          "name": "compare_calls_by_assigned_group",
+          "given": "Synthetic groups include non-visitors, repeat tagged calls and calls outside the observation window.",
+          "when": "The report counts each tagged roll-off call from 30 days before through 30 days after promotion end, inclusive.",
+          "then": "It reports group sizes, calls per 100 distinct eligible accounts including non-visitors, and relative reduction versus holdout with uncertainty against the 15% target."
+        },
+        {
+          "name": "withhold_unsupported_conclusion",
+          "given": "Call tagging is unreliable or the sample is too small for the agreed comparison.",
+          "when": "The report summarizes the pilot outcome.",
+          "then": "It identifies the limitation without claiming a reduction."
+        }
+      ]
+    }
+  ]
+}
