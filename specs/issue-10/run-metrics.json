@@ -1,0 +1,40 @@
+{
+  "provider": "anthropic",
+  "stages": [
+    {
+      "stage": "prd",
+      "model": "anthropic:claude-sonnet-5-5",
+      "seconds": 27.47,
+      "input_tokens": 4715,
+      "output_tokens": 3450,
+      "cost_usd": 0.0659
+    },
+    {
+      "stage": "stories",
+      "model": "anthropic:claude-sonnet-5-5",
+      "seconds": 27.02,
+      "input_tokens": 7189,
+      "output_tokens": 4118,
+      "cost_usd": 0.0833
+    },
+    {
+      "stage": "review",
+      "model": "anthropic:claude-sonnet-5-5",
+      "seconds": 51.31,
+      "input_tokens": 10156,
+      "output_tokens": 7006,
+      "cost_usd": 0.1356
+    }
+  ],
+  "agent_seconds_total": 105.8,
+  "tokens_total": 36634,
+  "cost_usd_total": 0.2848,
+  "budget_usd": 1.0,
+  "stories": 6,
+  "acceptance_tests": 18,
+  "story_points_days": 15,
+  "review_recommendation": "needs_rework",
+  "gaps": 10,
+  "human_decision": "pending",
+  "baseline_assumption": "ASSUMPTION: intake-to-ready takes 10 business days at Apex today (ticket triage, PRD drafting, story writing, refinement meetings, architecture sign-off). To be replaced with Apex's measured Jira cycle time in week 1 of the pilot."
+}

@@ -1,0 +1,226 @@
+{
+  "epic": "Promo roll-off bill explainer: show customers when their promo ends, what they will pay next, and why",
+  "stories": [
+    {
+      "id": "S1",
+      "title": "Read-only promo roll-off calculation from the system of record",
+      "as_a": "Care operations lead",
+      "i_want": "the service to read promo end date and prices through a read-only adapter and work out the real dollar difference",
+      "so_that": "every price and date shown is exact and never guessed",
+      "estimate_days": 3,
+      "standards": [
+        "AP-2",
+        "AG-5",
+        "SD-5",
+        "CS-1",
+        "CS-4",
+        "TS-2",
+        "TS-3",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "promo_ending_today_returns_actual_delta",
+          "given": "an account whose 12-month promo ends today and whose post-promo price is $25 higher",
+          "when": "the roll-off calculation runs",
+          "then": "it returns the end date, current price, post-promo price and a $25 difference, all taken from the system of record"
+        },
+        {
+          "name": "multiple_promos_each_reported",
+          "given": "an account with two promos that end on different dates",
+          "when": "the roll-off calculation runs",
+          "then": "each promo is returned with its own end date and price change, and the earliest one is flagged as next"
+        },
+        {
+          "name": "add_on_with_own_promo_listed_separately",
+          "given": "an account with an add-on that has its own promo and price",
+          "when": "the roll-off calculation runs",
+          "then": "the add-on price change is shown as its own line and is not folded into the base plan difference"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Handle accounts that are out of window, unserved or unavailable",
+      "as_a": "Residential customer",
+      "i_want": "a clear and safe answer when my promo is not rolling off, my address is not fully served, or data is unavailable",
+      "so_that": "I am never shown a wrong or guessed price",
+      "estimate_days": 2,
+      "standards": [
+        "SD-5",
+        "AP-2",
+        "TS-2",
+        "TS-3",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "no_promo_or_ended_promo_states",
+          "given": "one account with no promo, one whose promo ended 31 days ago, and one whose promo ends in 90 days",
+          "when": "the explainer is requested for each",
+          "then": "each gets a distinct state of no promo, promo ended, or not yet in window, and none shows a roll-off price rise"
+        },
+        {
+          "name": "partially_served_or_changed_address_returns_safe_state",
+          "given": "an account whose service address is only partially served or was changed after the promo started",
+          "when": "the explainer is requested",
+          "then": "it returns an address-review state with no post-promo price and points the customer to Apex support"
+        },
+        {
+          "name": "system_of_record_unavailable_returns_safe_message",
+          "given": "the system of record times out or returns an error",
+          "when": "the explainer is requested",
+          "then": "it returns a safe retry message and no price or date"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Versioned REST API with template explanation and disclosures",
+      "as_a": "Digital product engineer",
+      "i_want": "a versioned REST endpoint with an OpenAPI 3.1 contract that returns the roll-off details, a templated explanation and required disclosures",
+      "so_that": "the UI and other channels can use one consistent, agent-readable contract",
+      "estimate_days": 3,
+      "standards": [
+        "AP-1",
+        "AP-4",
+        "SD-5",
+        "SD-6",
+        "CS-1",
+        "CS-4",
+        "TS-1",
+        "TS-2",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "response_matches_openapi_contract",
+          "given": "the published OpenAPI 3.1 contract for version 1",
+          "when": "a valid request is made for an account in window",
+          "then": "the response validates against the contract and includes end date, current price, new price, difference and explanation"
+        },
+        {
+          "name": "disclosures_returned_with_every_price",
+          "given": "an account with a post-promo price",
+          "when": "the explainer is requested",
+          "then": "the regulatory disclosure fields are in the response alongside the price"
+        },
+        {
+          "name": "explanation_is_template_filled_with_sor_values",
+          "given": "system-of-record values for an account",
+          "when": "the explanation text is built",
+          "then": "it comes from a fixed template with those values inserted, uses no model call, and holds no session state in memory"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Authentication, object-level authorization and rate limiting",
+      "as_a": "Security reviewer",
+      "i_want": "the endpoint to accept only verified account context, return only that account's data, and limit request rates",
+      "so_that": "no customer can see another customer's promo or price data",
+      "estimate_days": 2,
+      "standards": [
+        "SD-2",
+        "SD-8",
+        "AP-4",
+        "TS-1",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "other_accounts_data_denied",
+          "given": "a caller verified for account A",
+          "when": "the caller requests the explainer for account B",
+          "then": "the request is rejected with a forbidden response and no data from account B"
+        },
+        {
+          "name": "missing_credentials_rejected",
+          "given": "a request with no API key or OAuth token",
+          "when": "it reaches the endpoint",
+          "then": "it is rejected as unauthorized and nothing is read from the system of record"
+        },
+        {
+          "name": "rate_limit_enforced",
+          "given": "a client that exceeds the configured request limit",
+          "when": "it sends another request",
+          "then": "it receives a 429 response and the event is logged"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "MCP tool plus structured events with hashed identifiers",
+      "as_a": "Care agent or AI assistant",
+      "i_want": "an MCP tool that returns the same explainer, with every request logged safely",
+      "so_that": "explanations are consistent across channels and explainer views can be measured against roll-off calls",
+      "estimate_days": 2,
+      "standards": [
+        "AP-3",
+        "AP-5",
+        "SD-1",
+        "SD-3",
+        "SD-7",
+        "CS-4",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "mcp_tool_matches_rest_result",
+          "given": "an account in window and the MCP tool with typed inputs",
+          "when": "the tool is called and the REST endpoint is called for the same account",
+          "then": "both return the same prices, dates, explanation and disclosures"
+        },
+        {
+          "name": "event_emitted_per_request",
+          "given": "any explainer request, successful or failed",
+          "when": "the request completes",
+          "then": "one structured event records who, what, latency and outcome using a hashed account key, and it can be counted as an explainer view"
+        },
+        {
+          "name": "no_raw_address_in_log",
+          "given": "a request for an account with a known service address",
+          "when": "the logs and events are inspected after the request",
+          "then": "they contain only hashed keys and no raw address or other personal data"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Accessible web component that shows the explainer",
+      "as_a": "Residential customer",
+      "i_want": "to see when my promo ends, my new price and why it changes, with a link to my options on Apex",
+      "so_that": "I understand the bill change before it arrives and do not need to call Care",
+      "estimate_days": 3,
+      "standards": [
+        "AP-1",
+        "AP-2",
+        "CS-1",
+        "TS-1",
+        "TS-2",
+        "TS-3",
+        "SD-6"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "component_shows_roll_off_details",
+          "given": "a logged-in customer whose promo ends in 20 days",
+          "when": "the component loads and calls the API",
+          "then": "it shows the end date, current price, new price, difference, explanation, disclosures and a link to Apex options"
+        },
+        {
+          "name": "component_shows_safe_states",
+          "given": "the API returns no promo, address review, or system unavailable",
+          "when": "the component renders",
+          "then": "it shows the matching plain message and no price"
+        },
+        {
+          "name": "component_passes_accessibility_checks",
+          "given": "the component in each display state",
+          "when": "the shared accessibility checks run in CI",
+          "then": "they pass with no critical violations, and the component makes no write calls to any system"
+        }
+      ]
+    }
+  ]
+}
