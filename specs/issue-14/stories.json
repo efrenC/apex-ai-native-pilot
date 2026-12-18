@@ -1,0 +1,222 @@
+{
+  "epic": "Promo roll-off explainer: a read-only API, MCP tool and web page that explain a customer's price change before the first higher bill",
+  "stories": [
+    {
+      "id": "S1",
+      "title": "Promo roll-off explainer API with authenticated, read-only data",
+      "as_a": "residential customer whose promo is ending",
+      "i_want": "to retrieve my promo end date, current price, post-promo price, difference and reason",
+      "so_that": "I understand the price change before the higher bill arrives",
+      "estimate_days": 3,
+      "standards": [
+        "AP-1",
+        "AP-2",
+        "AP-4",
+        "SD-2",
+        "SD-5",
+        "SD-6",
+        "CS-1",
+        "CS-2",
+        "TS-2",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "returns_figures_from_system_of_record_with_disclosures",
+          "given": "an authenticated customer whose promo ends within the configured window",
+          "when": "they call the versioned explainer endpoint",
+          "then": "the response has promo name, end date, current price, post-promo price, difference, plain-language reason, plan-change link and disclosures, all matching the read-only billing source"
+        },
+        {
+          "name": "customer_cannot_read_another_customers_data",
+          "given": "an authenticated customer and the identifier of a different customer",
+          "when": "they request the other customer's explainer",
+          "then": "the request is refused and no data about the other customer is returned"
+        },
+        {
+          "name": "unauthenticated_or_rate_limited_request_rejected",
+          "given": "a request with no valid credential, or a client over its rate limit",
+          "when": "the endpoint is called",
+          "then": "the service returns an authentication or rate-limit error and no customer data"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Safe fallback for ambiguous or unsupported promo states",
+      "as_a": "residential customer with no promo or an unclear bill state",
+      "i_want": "a clear message to contact Care instead of a guessed price",
+      "so_that": "I am never shown a wrong price",
+      "estimate_days": 2,
+      "standards": [
+        "SD-5",
+        "TS-2",
+        "TS-3",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "no_promo_or_unknown_promo_returns_contact_care",
+          "given": "a customer with no promo, or a promo not found in the source",
+          "when": "the explainer is requested",
+          "then": "the response says we can't show this and to contact Care, with no price fields"
+        },
+        {
+          "name": "unserved_or_partially_served_address_flags_plan_availability",
+          "given": "a customer whose address is unserved or only partially served so the plan may be unavailable",
+          "when": "the explainer is requested",
+          "then": "no post-promo price is guessed and the response tells the customer to contact Care about plan availability"
+        },
+        {
+          "name": "source_unavailable_returns_safe_error",
+          "given": "the billing source is unreachable or returns conflicting data",
+          "when": "the explainer is requested",
+          "then": "the service returns the contact-Care response and logs the failure without raw identifiers"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Correct figures for mid-cycle, add-on and changed-promo cases",
+      "as_a": "residential customer with a non-standard billing situation",
+      "i_want": "the explainer to show accurate figures for my case",
+      "so_that": "the amounts I see match what I will actually be billed",
+      "estimate_days": 3,
+      "standards": [
+        "SD-5",
+        "SD-6",
+        "TS-2",
+        "TS-3",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "promo_ends_mid_cycle_shows_prorated_split",
+          "given": "a customer whose promo ends partway through a billing cycle",
+          "when": "the explainer is requested",
+          "then": "the response shows old and new price periods for that cycle, matching the billing source"
+        },
+        {
+          "name": "add_on_price_change_shown_separately",
+          "given": "a customer with an add-on or bundled item whose price changes at the same time as the promo ends",
+          "when": "the explainer is requested",
+          "then": "the add-on change is itemised separately and the total difference equals the source's total"
+        },
+        {
+          "name": "promo_already_ended_or_extended_uses_current_state",
+          "given": "a customer whose promo already ended before first view, or was extended or replaced after the notice was sent",
+          "when": "the explainer is requested",
+          "then": "the response reflects the current promo state from the source, with wording for ended or changed promo"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "MCP tool for Care agents and assistants",
+      "as_a": "Care agent (human or AI)",
+      "i_want": "an MCP tool that returns the same explainer data and disclosures",
+      "so_that": "I give customers the same figures and wording as the web page",
+      "estimate_days": 2,
+      "standards": [
+        "AP-3",
+        "SD-3",
+        "SD-6",
+        "CS-1",
+        "CS-4",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "mcp_tool_matches_api_response",
+          "given": "a customer with a promo ending in the window",
+          "when": "the MCP tool is called with valid typed input",
+          "then": "it returns structured data identical in figures and disclosures to the REST API"
+        },
+        {
+          "name": "mcp_output_contains_no_instructions",
+          "given": "any customer record, including one with instruction-like text in a source field",
+          "when": "the MCP tool returns its result",
+          "then": "the output holds only schema-defined data fields and no instructions"
+        },
+        {
+          "name": "mcp_rejects_invalid_input",
+          "given": "input that fails the tool's typed schema",
+          "when": "the MCP tool is called",
+          "then": "it returns a validation error and makes no call to the billing source"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Accessible web explainer page with reviewed wording",
+      "as_a": "residential customer opening the link in a message",
+      "i_want": "a simple page that shows my price change and a next step",
+      "so_that": "I can understand it and act without calling Care",
+      "estimate_days": 3,
+      "standards": [
+        "AP-1",
+        "SD-1",
+        "SD-5",
+        "SD-6",
+        "CS-1",
+        "TS-1",
+        "TS-2"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "page_renders_api_data_with_next_step",
+          "given": "a customer with a valid link and an API response",
+          "when": "the page loads",
+          "then": "it shows the same figures, reviewed wording, disclosures and a link to the Apex plan-change flow"
+        },
+        {
+          "name": "page_passes_accessibility_checks",
+          "given": "the explainer page in CI",
+          "when": "the shared accessibility checks run",
+          "then": "they pass with no critical violations"
+        },
+        {
+          "name": "page_url_has_no_raw_identifiers",
+          "given": "a customer opens the explainer link",
+          "when": "the page and its requests are inspected",
+          "then": "the URL and logs contain no raw address, account number or contact detail"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Request events and pilot measurement",
+      "as_a": "product owner",
+      "i_want": "a structured event for every request with hashed identifiers and a view marker",
+      "so_that": "I can measure opens, latency and call impact against a control group",
+      "estimate_days": 2,
+      "standards": [
+        "AP-5",
+        "SD-1",
+        "OB-3",
+        "TS-2",
+        "TS-5"
+      ],
+      "acceptance_tests": [
+        {
+          "name": "event_emitted_per_request",
+          "given": "any explainer request, successful or not",
+          "when": "it completes",
+          "then": "one structured event records who (hashed key), what, latency and outcome"
+        },
+        {
+          "name": "no_raw_address_in_log",
+          "given": "a request for a customer with a known address and account number",
+          "when": "all emitted logs and events are scanned",
+          "then": "neither the raw address nor the account number appears"
+        },
+        {
+          "name": "pilot_cohort_view_event_recorded",
+          "given": "a customer in the pilot cohort opens the explainer",
+          "when": "the page is viewed",
+          "then": "a view event with a hashed key and cohort marker is logged for comparison with the control group"
+        }
+      ]
+    }
+  ]
+}
